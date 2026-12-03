@@ -1,0 +1,5 @@
+import SectionPage from "@/components/section-page";
+
+export default function Page() {
+  return <SectionPage {...{"eyebrow":"Platform management","title":"UXIT SENSI administration","description":"The future admin workspace will manage devices, research sources, sensitivity evidence and platform content.","primaryLabel":"Review device directory","primaryHref":"/devices","cards":[{"title":"Device management","description":"Review model records and missing specifications.","tag":"Planned"},{"title":"Research and verification","description":"Review sources and evidence labels.","tag":"Planned"},{"title":"Sensitivity records","description":"Manage recommendations and testing feedback.","tag":"Planned"},{"title":"Users and reports","description":"Handle account support and submissions.","tag":"Planned"},{"title":"Platform statistics","description":"Review usage and quality metrics.","tag":"Planned"}],"note":"This is not a live admin dashboard. Authentication and admin permissions must be implemented before real management tools are added."}} />;
+}

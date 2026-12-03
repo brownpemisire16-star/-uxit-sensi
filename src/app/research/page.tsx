@@ -1,0 +1,5 @@
+import SectionPage from "@/components/section-page";
+
+export default function Page() {
+  return <SectionPage {...{"eyebrow":"Evidence and sources","title":"Research before recommendations","description":"We separate documented device specifications, community suggestions and settings tested in real gameplay.","primaryLabel":"Explore devices","primaryHref":"/devices","cards":[{"title":"Device specifications","description":"Manufacturer and trusted reference information.","href":"/devices"},{"title":"Tested sensitivity","description":"Settings tested on a clearly identified device and gameplay setup.","tag":"Planned"},{"title":"Community recommendations","description":"Player-submitted settings kept separate from tested results.","tag":"Planned"},{"title":"Sources and updates","description":"Track where information came from and when it was reviewed.","tag":"Planned"}],"note":"The research and verification system is not implemented yet. We will not label settings verified without actual testing."}} />;
+}

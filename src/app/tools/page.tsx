@@ -1,0 +1,5 @@
+import SectionPage from "@/components/section-page";
+
+export default function Page() {
+  return <SectionPage {...{"eyebrow":"Gameplay utilities","title":"Tools for your Free Fire setup","description":"Helpful tools to organise your controls and understand your setup alongside your sensitivity recommendations.","primaryLabel":"Generate sensitivity","primaryHref":"/generator","cards":[{"title":"HUD layout guidance","description":"Plan a comfortable control layout based on your finger count.","tag":"Planned"},{"title":"DPI guidance","description":"Understand display density and device settings safely.","tag":"Planned"},{"title":"Sensitivity comparison","description":"Compare two sensitivity profiles.","tag":"Planned"},{"title":"Drag and aim presets","description":"Explore adjustable starting-point presets.","tag":"Planned"},{"title":"Gameplay preferences","description":"Use gyro, finger count and play style.","href":"/generator"}],"note":"These tools are still being built. No tool will promise guaranteed headshots."}} />;
+}
