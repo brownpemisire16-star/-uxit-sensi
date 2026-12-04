@@ -82,10 +82,10 @@ export default function DevicesPage() {
   }, [query]);
 
   return (
-    <main className="min-h-screen bg-white text-slate-900">
+    <main className="min-h-screen bg-[#080d12] text-[#edf7fa]">
       <section className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
         <div className="max-w-3xl">
-          <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-blue-600">
+          <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#20d9e8]">
             Global device directory
           </p>
 
@@ -93,7 +93,7 @@ export default function DevicesPage() {
             Find your exact phone.
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-7 text-[#91a7b0] sm:text-lg">
             Search smartphone models from manufacturers around the world.
             Select the exact model variant to continue to your Free Fire
             sensitivity setup.
@@ -103,18 +103,18 @@ export default function DevicesPage() {
         <div className="mt-10 max-w-3xl">
           <label
             htmlFor="device-search"
-            className="mb-3 block text-sm font-semibold text-slate-800"
+            className="mb-3 block text-sm font-semibold text-[#dcebef]"
           >
             Search by phone name or model
           </label>
 
-          <div className="flex items-center rounded-2xl border-2 border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
+          <div className="flex items-center rounded-2xl border-2 border-[#263d48] bg-[#111d25] px-4 shadow-sm transition focus-within:border-[#20d9e8] focus-within:ring-4 focus-within:ring-[#20d9e8]/10">
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="h-5 w-5 shrink-0 text-slate-400"
+              className="h-5 w-5 shrink-0 text-[#748a95]"
               aria-hidden="true"
             >
               <circle cx="11" cy="11" r="7" />
@@ -128,61 +128,61 @@ export default function DevicesPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="e.g. Tecno Spark 40, Samsung S24..."
               autoComplete="off"
-              className="h-14 w-full bg-transparent px-3 text-base text-slate-900 outline-none placeholder:text-slate-400"
+              className="h-14 w-full bg-transparent px-3 text-base text-[#edf7fa] outline-none placeholder:text-[#748a95]"
             />
 
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+                className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#20d9e8] hover:bg-[#15343c]"
               >
                 Clear
               </button>
             )}
           </div>
 
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-[#8299a4]">
             Start typing to find matching phones. Enter at least 2 characters.
           </p>
         </div>
 
         <div className="mt-9 max-w-3xl" aria-live="polite">
           {loading && (
-            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 text-sm font-medium text-blue-700">
+            <div className="rounded-2xl border border-[#24505a] bg-[#10252d] p-5 text-sm font-medium text-[#20d9e8]">
               Searching the device database...
             </div>
           )}
 
           {!loading && error && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+            <div className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5 text-sm text-red-300">
               {error} Please try again.
             </div>
           )}
 
           {!loading && !error && query.trim().length >= 2 && searched && (
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="font-bold text-slate-900">
+              <h2 className="font-bold text-[#edf7fa]">
                 Search results
               </h2>
-              <span className="text-sm text-slate-500">
+              <span className="text-sm text-[#8299a4]">
                 {results.length} matching records shown
               </span>
             </div>
           )}
 
           {!loading && !error && searched && results.length === 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-7">
-              <h2 className="font-bold text-slate-900">
+            <div className="rounded-2xl border border-[#263d48] bg-[#0c151c] p-7">
+              <h2 className="font-bold text-[#edf7fa]">
                 No matching phone found
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-[#91a7b0]">
                 Check the spelling or try another model name. You can also
                 enter your phone manually in the generator.
               </p>
               <Link
                 href="/generator"
-                className="mt-5 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                className="mt-5 inline-flex rounded-xl bg-[#20d9e8] px-5 py-3 text-sm font-black text-[#061216] transition hover:bg-[#63edf2]"
               >
                 Enter phone manually
               </Link>
@@ -194,19 +194,19 @@ export default function DevicesPage() {
               <Link
                 key={device.slug}
                 href={`/generator?device=${encodeURIComponent(device.slug)}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400 hover:shadow-lg hover:shadow-blue-100"
+                className="group rounded-2xl border border-[#263d48] bg-[#111d25] p-5 transition hover:border-[#20d9e8] hover:shadow-lg hover:shadow-[#20d9e8]/5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-bold text-slate-900 group-hover:text-blue-700">
+                    <h3 className="font-bold text-[#edf7fa] group-hover:text-[#20d9e8]">
                       {device.name}
                     </h3>
-                    <p className="mt-2 break-all text-xs leading-5 text-slate-500">
+                    <p className="mt-2 break-all text-xs leading-5 text-[#8299a4]">
                       Model record: {device.slug}
                     </p>
                   </div>
 
-                  <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                  <span className="shrink-0 rounded-full bg-[#15343c] px-3 py-1 text-xs font-bold text-[#20d9e8]">
                     Select
                   </span>
                 </div>
@@ -215,30 +215,30 @@ export default function DevicesPage() {
           </div>
         </div>
 
-        <div className="mt-14 max-w-3xl rounded-2xl border border-slate-200 bg-slate-50 p-6">
-          <h2 className="font-bold text-slate-900">
+        <div className="mt-14 max-w-3xl rounded-2xl border border-[#263d48] bg-[#0c151c] p-6">
+          <h2 className="font-bold text-[#edf7fa]">
             Can't find your phone?
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+          <p className="mt-2 text-sm leading-6 text-[#91a7b0]">
             You can enter a custom phone model in the generator. Missing
             specifications will not be guessed or presented as verified.
           </p>
           <Link
             href="/generator"
-            className="mt-4 inline-flex font-bold text-blue-600 hover:text-blue-800"
+            className="mt-4 inline-flex font-bold text-[#20d9e8] hover:text-[#63edf2]"
           >
             Open sensitivity generator →
           </Link>
         </div>
 
         {source && (
-          <p className="mt-8 max-w-3xl text-xs leading-6 text-slate-500">
+          <p className="mt-8 max-w-3xl text-xs leading-6 text-[#8299a4]">
             {source.attribution}.{" "}
             <a
               href={source.projectUrl}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-blue-600 hover:underline"
+              className="font-semibold text-[#20d9e8] hover:underline"
             >
               {source.name} project
             </a>
@@ -247,7 +247,7 @@ export default function DevicesPage() {
               href={source.licenseUrl}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-blue-600 hover:underline"
+              className="font-semibold text-[#20d9e8] hover:underline"
             >
               {source.license}
             </a>

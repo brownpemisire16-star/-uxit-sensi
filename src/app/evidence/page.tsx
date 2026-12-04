@@ -30,7 +30,7 @@ const initialForm = {
 };
 
 const fieldClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#087BFF] focus:ring-4 focus:ring-blue-100";
+  "w-full rounded-xl border border-[#29414c] bg-[#0c151c] px-4 py-3 text-sm text-[#edf7fa] outline-none transition placeholder:text-[#748a95] focus:border-[#20d9e8] focus:ring-4 focus:ring-[#20d9e8]/10";
 
 export default function EvidencePage() {
   const [form, setForm] = useState(initialForm);
@@ -89,16 +89,16 @@ export default function EvidencePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-blue-100 bg-white">
+    <main className="min-h-screen bg-[#080d12]">
+      <section className="border-b border-[#1b303a] bg-[#0b1219]">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#087BFF]">
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#20d9e8]">
             UXIT SENSI · Community verification
           </p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-[#edf7fa] sm:text-5xl">
             Evidence Centre
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#91a7b0] sm:text-base">
             Help improve our device information. Submit a specification
             correction with a reliable source. Our review process checks
             submissions before they become public.
@@ -107,15 +107,15 @@ export default function EvidencePage() {
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <section className="rounded-3xl border border-[#263d48] bg-[#111d25] p-5 shadow-sm sm:p-8">
           <div className="mb-7">
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#087BFF]">
+            <span className="rounded-full bg-[#15343c] px-3 py-1 text-xs font-bold text-[#20d9e8]">
               PUBLIC SUBMISSION
             </span>
-            <h2 className="mt-4 text-2xl font-black text-slate-950">
+            <h2 className="mt-4 text-2xl font-black text-[#edf7fa]">
               Submit device evidence
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-[#8299a4]">
               All submissions start as pending. They are not automatically
               treated as verified facts.
             </p>
@@ -123,7 +123,7 @@ export default function EvidencePage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-bold text-slate-700">
+              <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                 Device name *
               </label>
               <input
@@ -137,7 +137,7 @@ export default function EvidencePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-bold text-slate-700">
+              <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                 Device slug (optional)
               </label>
               <input
@@ -151,7 +151,7 @@ export default function EvidencePage() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                   Specification *
                 </label>
                 <input
@@ -166,7 +166,7 @@ export default function EvidencePage() {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                   Correct value *
                 </label>
                 <input
@@ -182,15 +182,15 @@ export default function EvidencePage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-100 pt-5">
-              <h3 className="font-bold text-slate-900">Evidence source</h3>
-              <p className="mt-1 text-xs text-slate-500">
+            <div className="border-t border-[#263d48] pt-5">
+              <h3 className="font-bold text-[#edf7fa]">Evidence source</h3>
+              <p className="mt-1 text-xs text-[#8299a4]">
                 Provide a source that supports the specification.
               </p>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-bold text-slate-700">
+              <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                 Source name *
               </label>
               <input
@@ -204,7 +204,7 @@ export default function EvidencePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-bold text-slate-700">
+              <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                 Source URL *
               </label>
               <input
@@ -219,7 +219,7 @@ export default function EvidencePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-bold text-slate-700">
+              <label className="mb-2 block text-sm font-bold text-[#c7d9df]">
                 Evidence notes (optional)
               </label>
               <textarea
@@ -237,7 +237,7 @@ export default function EvidencePage() {
             {message && (
               <div
                 role="status"
-                className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm font-semibold text-blue-800"
+                className="rounded-xl border border-[#263d48] bg-[#15343c] p-4 text-sm font-semibold text-[#20d9e8]"
               >
                 {message}
               </div>
@@ -246,12 +246,12 @@ export default function EvidencePage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-[#087BFF] px-5 py-4 text-sm font-black text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-[#20d9e8] px-5 py-4 text-sm font-black text-[#061216] shadow-lg shadow-[#20d9e8]/10 transition hover:bg-[#63edf2] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? "Submitting..." : "Submit for verification"}
             </button>
 
-            <p className="text-center text-xs leading-5 text-slate-400">
+            <p className="text-center text-xs leading-5 text-[#8299a4]">
               Submission does not guarantee approval. Do not submit private
               information.
             </p>
@@ -259,8 +259,8 @@ export default function EvidencePage() {
         </section>
 
         <aside className="space-y-6">
-          <section className="rounded-3xl bg-slate-950 p-6 text-white">
-            <p className="text-xs font-black uppercase tracking-widest text-blue-300">
+          <section className="rounded-3xl bg-[#0b1219] p-6 text-white">
+            <p className="text-xs font-black uppercase tracking-widest text-[#20d9e8]">
               Verification process
             </p>
             <div className="mt-6 space-y-5">
@@ -271,12 +271,12 @@ export default function EvidencePage() {
                 ["04", "Public verification", "Only approved evidence is displayed."],
               ].map(([number, title, description]) => (
                 <div key={number} className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-sm font-black text-blue-300">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#15343c]0/20 text-sm font-black text-[#20d9e8]">
                     {number}
                   </span>
                   <div>
                     <h3 className="text-sm font-bold">{title}</h3>
-                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                    <p className="mt-1 text-xs leading-5 text-[#8299a4]">
                       {description}
                     </p>
                   </div>
@@ -285,20 +285,20 @@ export default function EvidencePage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-6">
+          <section className="rounded-3xl border border-[#263d48] bg-[#111d25] p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-black text-slate-950">
+              <h2 className="text-lg font-black text-[#edf7fa]">
                 Approved evidence
               </h2>
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#087BFF]">
+              <span className="rounded-full bg-[#15343c] px-3 py-1 text-xs font-bold text-[#20d9e8]">
                 VERIFIED
               </span>
             </div>
 
             {loadingEvidence ? (
-              <p className="mt-5 text-sm text-slate-500">Loading evidence...</p>
+              <p className="mt-5 text-sm text-[#8299a4]">Loading evidence...</p>
             ) : items.length === 0 ? (
-              <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="mt-5 rounded-xl bg-[#0c151c] p-4 text-sm text-[#8299a4]">
                 No approved evidence yet. Approved submissions will appear here.
               </p>
             ) : (
@@ -306,15 +306,15 @@ export default function EvidencePage() {
                 {items.map((item) => (
                   <article
                     key={item.id}
-                    className="rounded-2xl border border-slate-100 p-4"
+                    className="rounded-2xl border border-[#263d48] p-4"
                   >
-                    <p className="text-xs font-bold text-[#087BFF]">
+                    <p className="text-xs font-bold text-[#20d9e8]">
                       {item.device_name}
                     </p>
-                    <h3 className="mt-2 font-bold text-slate-900">
+                    <h3 className="mt-2 font-bold text-[#edf7fa]">
                       {item.specification_name}
                     </h3>
-                    <p className="mt-1 text-lg font-black text-slate-950">
+                    <p className="mt-1 text-lg font-black text-[#edf7fa]">
                       {item.specification_value}
                     </p>
                     <div className="mt-3 space-y-2">
@@ -326,7 +326,7 @@ export default function EvidencePage() {
                             href={source.source_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block break-all text-xs font-semibold text-[#087BFF] underline"
+                            className="block break-all text-xs font-semibold text-[#20d9e8] underline"
                           >
                             {source.source_name}
                           </a>

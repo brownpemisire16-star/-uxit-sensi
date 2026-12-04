@@ -619,10 +619,10 @@ export default function GeneratorPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white px-4 py-10 text-slate-900">
+    <main className="min-h-screen bg-[#111d25] px-4 py-10 text-[#edf7fa]">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 text-center">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-blue-600">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-[#20d9e8]">
             UXIT SENSI
           </p>
 
@@ -630,14 +630,14 @@ export default function GeneratorPage() {
             Sensitivity Generator
           </h1>
 
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#91a7b0] sm:text-base">
             Identify your exact Android or iPhone model, choose your
             gameplay preferences and generate a starting sensitivity
             profile for Free Fire.
           </p>
         </div>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <section className="rounded-3xl border border-[#263d48] bg-[#111d25] p-5 shadow-sm sm:p-8">
           <div className="mb-6">
             <label className="mb-2 block text-sm font-bold">
               Search your phone model
@@ -655,11 +655,11 @@ export default function GeneratorPage() {
                 }}
                 placeholder="Search any iPhone or Android model..."
                 autoComplete="off"
-                className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-2xl border border-[#29414c] bg-[#0c151c] px-4 py-4 text-sm outline-none transition focus:border-[#20d9e8] focus:ring-4 focus:ring-[#20d9e8]/10"
               />
 
               {loadingSearch && (
-                <p className="mt-2 text-xs text-blue-600">
+                <p className="mt-2 text-xs text-[#20d9e8]">
                   Searching the international phone database...
                 </p>
               )}
@@ -669,24 +669,24 @@ export default function GeneratorPage() {
               )}
 
               {searchTerm.length === 1 && (
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-[#8299a4]">
                   Type at least 2 characters to search.
                 </p>
               )}
 
               {results.length > 0 && (
-                <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-[#263d48] bg-[#111d25] p-2 shadow-xl">
                   {results.map((device) => (
                     <button
                       key={device.slug}
                       type="button"
                       onClick={() => chooseDevice(device)}
-                      className="flex w-full flex-col rounded-xl px-3 py-3 text-left hover:bg-blue-50"
+                      className="flex w-full flex-col rounded-xl px-3 py-3 text-left hover:bg-[#16323a]"
                     >
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-[#edf7fa]">
                         {device.name}
                       </span>
-                      <span className="mt-1 break-all text-xs text-slate-400">
+                      <span className="mt-1 break-all text-xs text-[#8299a4]">
                         Record: {device.slug}
                       </span>
                     </button>
@@ -700,14 +700,14 @@ export default function GeneratorPage() {
                 results.length === 0 &&
                 !selectedDevice &&
                 !customDevice && (
-                  <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3">
-                    <p className="text-sm text-slate-500">
+                  <div className="mt-2 rounded-xl border border-[#263d48] bg-[#111d25] p-3">
+                    <p className="text-sm text-[#91a7b0]">
                       No matching model found in the current database.
                     </p>
                     <button
                       type="button"
                       onClick={useCustomDevice}
-                      className="mt-2 text-sm font-bold text-blue-600 hover:underline"
+                      className="mt-2 text-sm font-bold text-[#20d9e8] hover:underline"
                     >
                       Use &quot;{searchTerm}&quot; as a custom device
                     </button>
@@ -716,7 +716,7 @@ export default function GeneratorPage() {
             </div>
 
             {loadingDevice && (
-              <p className="mt-3 text-sm text-blue-600">
+              <p className="mt-3 text-sm text-[#20d9e8]">
                 Identifying exact model and variant...
               </p>
             )}
@@ -726,9 +726,9 @@ export default function GeneratorPage() {
             )}
 
             {deviceName && !loadingDevice && (
-              <div className="mt-3 rounded-xl bg-blue-50 p-3 text-sm">
+              <div className="mt-3 rounded-xl bg-[#10252d] p-3 text-sm">
                 <p>
-                  <span className="font-semibold text-blue-700">
+                  <span className="font-semibold text-[#20d9e8]">
                     Selected device:
                   </span>{" "}
                   {deviceName}
@@ -736,11 +736,11 @@ export default function GeneratorPage() {
 
                 {selectedDevice && (
                   <>
-                    <p className="mt-1 break-all text-xs text-slate-500">
+                    <p className="mt-1 break-all text-xs text-[#91a7b0]">
                       Exact database record: {selectedDevice.slug}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[#91a7b0]">
                       Source verification:{" "}
                       {selectedDevice.verified
                         ? "Marked verified by source"
@@ -752,10 +752,10 @@ export default function GeneratorPage() {
                         {deviceSpecs.map(([label, value]) => (
                           <div
                             key={label}
-                            className="rounded-lg bg-white p-2"
+                            className="rounded-lg bg-[#111d25] p-2"
                           >
-                            <p className="text-xs text-slate-400">{label}</p>
-                            <p className="mt-1 break-words text-xs font-bold text-slate-700">
+                            <p className="text-xs text-[#8299a4]">{label}</p>
+                            <p className="mt-1 break-words text-xs font-bold text-[#c8d7dc]">
                               {value}
                             </p>
                           </div>
@@ -768,7 +768,7 @@ export default function GeneratorPage() {
                         href={selectedDevice.source_urls[0]}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-3 inline-block text-xs text-blue-600 underline"
+                        className="mt-3 inline-block text-xs text-[#20d9e8] underline"
                       >
                         View device source
                       </a>
@@ -777,7 +777,7 @@ export default function GeneratorPage() {
                 )}
 
                 {customDevice && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#91a7b0]">
                     Custom entry · specifications have not been verified.
                   </p>
                 )}
@@ -786,11 +786,11 @@ export default function GeneratorPage() {
           </div>
 
           <div className="mb-6">
-            <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-blue-700">
+            <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#20d9e8]">
               Device variant
             </h2>
 
-            <p className="mb-4 text-xs leading-5 text-slate-500">
+            <p className="mb-4 text-xs leading-5 text-[#91a7b0]">
               Detected values are filled from the selected database record.
               Adjust them if your exact phone variant is different.
             </p>
@@ -804,7 +804,7 @@ export default function GeneratorPage() {
                     setRam(event.target.value);
                     clearGeneratedResult();
                   }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   {!ramOptions.includes(ram) && (
                     <option>{ram}</option>
@@ -822,7 +822,7 @@ export default function GeneratorPage() {
                 <select
                   disabled={generating} value={storage}
                   onChange={(event) => { setStorage(event.target.value); clearGeneratedResult(); }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   {!storageOptions.includes(storage) && (
                     <option>{storage}</option>
@@ -843,7 +843,7 @@ export default function GeneratorPage() {
                     setRefreshRate(event.target.value);
                     clearGeneratedResult();
                   }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   {!refreshOptions.includes(refreshRate) && (
                     <option>{refreshRate}</option>
@@ -857,7 +857,7 @@ export default function GeneratorPage() {
           </div>
 
           <div className="mb-6">
-            <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-blue-700">
+            <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#20d9e8]">
               Gameplay preferences
             </h2>
 
@@ -869,7 +869,7 @@ export default function GeneratorPage() {
                 <select
                   disabled={generating} value={fingers}
                   onChange={(event) => { setFingers(event.target.value); clearGeneratedResult(); }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   {["2", "3", "4", "5", "6"].map((value) => (
                     <option key={value} value={value}>
@@ -886,7 +886,7 @@ export default function GeneratorPage() {
                 <select
                   disabled={generating} value={gyro}
                   onChange={(event) => { setGyro(event.target.value); clearGeneratedResult(); }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   <option>No</option>
                   <option>Yes</option>
@@ -900,7 +900,7 @@ export default function GeneratorPage() {
                 <select
                   disabled={generating} value={style}
                   onChange={(event) => { setStyle(event.target.value); clearGeneratedResult(); }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   <option>Balanced</option>
                   <option>Aggressive</option>
@@ -915,7 +915,7 @@ export default function GeneratorPage() {
                 <select
                   disabled={generating} value={aim}
                   onChange={(event) => { setAim(event.target.value); clearGeneratedResult(); }}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
                 >
                   <option>Precise</option>
                   <option>Fast drag</option>
@@ -935,26 +935,26 @@ export default function GeneratorPage() {
             type="button"
             onClick={generateSensi}
             disabled={!deviceName || loadingDevice || generating}
-            className="w-full rounded-2xl bg-blue-600 px-5 py-4 text-sm font-black tracking-wider text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-[#20d9e8] px-5 py-4 text-sm font-black tracking-wider text-[#061216] transition hover:bg-[#08aebe] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {generating ? "GENERATING..." : settings ? "GENERATE AGAIN" : "GENERATE SENSI"}
           </button>
         </section>
 
         {settings && (
-          <section className="mt-6 rounded-3xl border border-blue-100 bg-blue-50/50 p-5 sm:p-8">
+          <section className="mt-6 rounded-3xl border border-[#294b56] bg-[#10252d]/50 p-5 sm:p-8">
             <div className="mb-6">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#20d9e8]">
                 Your starting profile
               </p>
 
               <h2 className="mt-1 text-2xl font-black">{deviceName}</h2>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#91a7b0]">
                 {ram} RAM · {storage} storage · {refreshRate}
               </p>
 
-              <p className="mt-2 text-xs leading-5 text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-[#91a7b0]">
                 {settingsOrigin === "database"
                   ? `Approved database profile · ${profileType === "tested" ? "Tested" : "Experimental"}`
                   : "Experimental algorithm-generated values. These are starting suggestions, not verified device-specific settings."}
@@ -962,7 +962,7 @@ export default function GeneratorPage() {
             </div>
 
             {generationNote && (
-              <p className="mb-4 rounded-xl border border-blue-100 bg-white p-3 text-xs leading-5 text-slate-600">
+              <p className="mb-4 rounded-xl border border-[#294b56] bg-[#111d25] p-3 text-xs leading-5 text-[#b2c3ca]">
                 {generationNote}
               </p>
             )}
@@ -982,19 +982,19 @@ export default function GeneratorPage() {
               {settingRows.map((row) => (
                 <div
                   key={row.key}
-                  className="rounded-2xl border border-blue-100 bg-white p-4"
+                  className="rounded-2xl border border-[#294b56] bg-[#111d25] p-4"
                 >
-                  <p className="text-xs font-semibold text-slate-500">
+                  <p className="text-xs font-semibold text-[#91a7b0]">
                     {row.label}
                   </p>
 
-                  <p className="mt-2 text-3xl font-black text-blue-600">
+                  <p className="mt-2 text-3xl font-black text-[#20d9e8]">
                     {settings[row.key]}
                   </p>
 
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#263b45]">
                     <div
-                      className="h-full rounded-full bg-blue-500"
+                      className="h-full rounded-full bg-[#20d9e8]"
                       style={{
                         width: `${(settings[row.key] / 200) * 100}%`,
                       }}
@@ -1007,14 +1007,14 @@ export default function GeneratorPage() {
             <button
               type="button"
               onClick={copySettings}
-              className="mt-5 w-full rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50"
+              className="mt-5 w-full rounded-xl border border-[#294b56] bg-[#111d25] px-4 py-3 text-sm font-bold text-[#20d9e8] hover:bg-[#16323a]"
             >
               COPY SENSITIVITY SETTINGS
             </button>
           </section>
         )}
 
-        <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-5 text-slate-400">
+        <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-5 text-[#8299a4]">
           Phone catalogue data is provided by TechAPI and may be incomplete.
           Missing specifications are not guessed. Sensitivity results are
           experimental recommendations to test and adjust in-game. UXIT SENSI

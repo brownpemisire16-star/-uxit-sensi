@@ -9,7 +9,7 @@ const links = [
   { label: "Generator", href: "/generator" },
   { label: "Devices", href: "/devices" },
   { label: "Research", href: "/research" },
-  { label: "Evidence Centre", href: "/evidence" },
+  { label: "Evidence", href: "/evidence" },
   { label: "Gaming Tools", href: "/tools" },
   { label: "Community", href: "/community" },
   { label: "Help", href: "/help" },
@@ -22,19 +22,32 @@ export default function SiteNav() {
 
   if (pathname === "/") return null;
 
+  const allLinks = [
+    ...links,
+    { label: "Saved Profiles", href: "/saved" },
+    { label: "My Profile", href: "/profile" },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 border-b border-blue-100 bg-white/95 shadow-sm backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#087BFF] text-xl font-black text-white">
+    <header className="sticky top-0 z-50 border-b border-[#203640] bg-[#0b1219]/95 shadow-lg shadow-black/10 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2"
+          onClick={() => setOpen(false)}
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#36e2ec]/30 bg-[#12323a] text-xl font-black text-[#20d9e8] shadow-lg shadow-[#20d9e8]/10">
             U
           </span>
-          <span className="text-lg font-bold tracking-tight text-slate-900">
-            UXIT <span className="text-[#087BFF]">SENSI</span>
+          <span className="text-lg font-extrabold tracking-tight text-[#edf7fa]">
+            UXIT <span className="text-[#20d9e8]">SENSI</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 overflow-x-auto lg:flex" aria-label="Main navigation">
+        <nav
+          className="hidden items-center gap-1 overflow-x-auto lg:flex"
+          aria-label="Main navigation"
+        >
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -45,10 +58,10 @@ export default function SiteNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
                   active
-                    ? "bg-blue-50 text-[#087BFF]"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-[#087BFF]"
+                    ? "bg-[#15343c] text-[#20d9e8]"
+                    : "text-[#9aabb5] hover:bg-[#14232c] hover:text-[#20d9e8]"
                 }`}
               >
                 {link.label}
@@ -57,16 +70,16 @@ export default function SiteNav() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <Link
             href="/saved"
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-blue-50 hover:text-[#087BFF]"
+            className="rounded-lg px-3 py-2 text-xs font-bold text-[#9aabb5] transition hover:bg-[#14232c] hover:text-[#20d9e8]"
           >
-            Saved Profiles
+            Saved
           </Link>
           <Link
             href="/profile"
-            className="rounded-lg bg-[#087BFF] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
+            className="rounded-lg bg-[#20d9e8] px-4 py-2.5 text-xs font-black text-[#061216] transition hover:bg-[#63edf2]"
           >
             My Profile
           </Link>
@@ -77,7 +90,7 @@ export default function SiteNav() {
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={open}
-          className="rounded-lg border border-blue-100 px-3 py-2 text-xl font-bold text-[#087BFF] lg:hidden"
+          className="rounded-xl border border-[#294752] bg-[#12232b] px-3 py-2 text-xl font-bold text-[#20d9e8] transition hover:bg-[#193640] lg:hidden"
         >
           {open ? "×" : "☰"}
         </button>
@@ -85,11 +98,11 @@ export default function SiteNav() {
 
       {open && (
         <nav
-          className="border-t border-blue-100 bg-white px-4 py-3 lg:hidden"
+          className="border-t border-[#203640] bg-[#0b1219] px-4 py-3 lg:hidden"
           aria-label="Mobile navigation"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {[...links, { label: "Saved Profiles", href: "/saved" }, { label: "My Profile", href: "/profile" }].map((link) => {
+            {allLinks.map((link) => {
               const active =
                 link.href === "/"
                   ? pathname === "/"
@@ -100,10 +113,10 @@ export default function SiteNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-lg px-4 py-3 text-sm font-semibold ${
+                  className={`rounded-xl px-4 py-3 text-sm font-bold transition ${
                     active
-                      ? "bg-blue-50 text-[#087BFF]"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "border border-[#24505a] bg-[#15343c] text-[#20d9e8]"
+                      : "text-[#a5b6bf] hover:bg-[#14232c] hover:text-[#20d9e8]"
                   }`}
                 >
                   {link.label}
