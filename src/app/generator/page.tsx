@@ -148,6 +148,86 @@ export default function GeneratorPage() {
   );
   const searchTerm = query.trim();
 
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("uxit-sensi.preferences.v1");
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.selectedDevice) setSelectedDevice(saved.selectedDevice);
+        if (saved.customDevice !== undefined) setCustomDevice(saved.customDevice);
+        if (saved.ram) setRam(saved.ram);
+        if (saved.storage) setStorage(saved.storage);
+        if (saved.refreshRate) setRefreshRate(saved.refreshRate);
+        if (saved.fireButtonSize !== undefined) setFireButtonSize(saved.fireButtonSize);
+        if (saved.cursorSpeed) setCursorSpeed(saved.cursorSpeed);
+        if (saved.touchAccommodations) setTouchAccommodations(saved.touchAccommodations);
+        if (saved.switchControlLoops) setSwitchControlLoops(saved.switchControlLoops);
+        if (saved.scanningMode) setScanningMode(saved.scanningMode);
+        if (saved.fps) setFps(saved.fps);
+        if (saved.graphics) setGraphics(saved.graphics);
+        if (saved.highResolution) setHighResolution(saved.highResolution);
+        if (saved.shadow) setShadow(saved.shadow);
+        if (saved.fingers) setFingers(saved.fingers);
+        if (saved.gyro) setGyro(saved.gyro);
+        if (saved.style) setStyle(saved.style);
+        if (saved.aim) setAim(saved.aim);
+      }
+    } catch (error) {
+      console.warn("Could not load saved UXIT SENSI preferences:", error);
+    }
+    setPreferencesLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    const preferences = {
+      selectedDevice, customDevice, ram, storage, refreshRate, fireButtonSize,
+      cursorSpeed, touchAccommodations, switchControlLoops, scanningMode,
+      fps, graphics, highResolution, shadow, fingers, gyro, style, aim,
+    };
+    try {
+      localStorage.setItem("uxit-sensi.preferences.v1", JSON.stringify(preferences));
+    } catch (error) {
+      console.warn("Could not save UXIT SENSI preferences:", error);
+    }
+  }, [
+    preferencesLoaded, selectedDevice, customDevice, ram, storage, refreshRate, fireButtonSize,
+    cursorSpeed, touchAccommodations, switchControlLoops, scanningMode,
+    fps, graphics, highResolution, shadow, fingers, gyro, style, aim,
+  ]);
+
+  useEffect(() => {
+    if (!settings || !deviceName.trim()) return;
+    const item = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      createdAt: new Date().toISOString(),
+      deviceName,
+      system: isAppleDevice ? "iOS" : "Android",
+      ram,
+      storage,
+      refreshRate,
+      fireButtonSize,
+      preferences: {
+        fingers, gyro, style, aim, cursorSpeed, touchAccommodations,
+        switchControlLoops, scanningMode, fps, graphics, highResolution, shadow,
+      },
+      settings,
+      origin: settingsOrigin,
+      profileType,
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem("uxit-sensi.history.v1") || "[]");
+      const next = [item, ...(Array.isArray(existing) ? existing : [])].slice(0, 50);
+      localStorage.setItem("uxit-sensi.history.v1", JSON.stringify(next));
+    } catch (error) {
+      console.warn("Could not save generation history:", error);
+    }
+  }, [settings]);
+
+
+
   function clearGeneratedResult() {
     setSettings(null);
     setSettingsOrigin(null);
@@ -578,7 +658,39 @@ export default function GeneratorPage() {
     return specs.filter((item) => item[1]);
   }, [selectedDevice]);
 
-  function copySettings() {
+
+  function saveConfiguration() {
+    if (!settings || !deviceName.trim()) return;
+    const item = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      createdAt: new Date().toISOString(),
+      deviceName,
+      system: isAppleDevice ? "iOS" : "Android",
+      ram,
+      storage,
+      refreshRate,
+      fireButtonSize,
+      preferences: {
+        fingers, gyro, style, aim, cursorSpeed, touchAccommodations,
+        switchControlLoops, scanningMode, fps, graphics, highResolution, shadow,
+      },
+      settings,
+      origin: settingsOrigin,
+      profileType,
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem("uxit-sensi.saved.v1") || "[]");
+      const next = Array.isArray(existing) ? existing : [];
+      next.unshift(item);
+      localStorage.setItem("uxit-sensi.saved.v1", JSON.stringify(next.slice(0, 100)));
+      window.alert("Configuration saved. Open Saved Profiles to view it.");
+    } catch (error) {
+      console.error("Could not save configuration:", error);
+      window.alert("Could not save this configuration. Check your browser storage.");
+    }
+  }
+
+function copySettings() {
     if (!settings) return;
 
     const system = isAppleDevice ? "iOS" : "Android";
@@ -1161,6 +1273,14 @@ export default function GeneratorPage() {
               className="mt-5 w-full rounded-xl border border-[#294b56] bg-[#111d25] px-4 py-3 text-sm font-bold text-[#20d9e8] hover:bg-[#16323a]"
             >
               COPY SENSITIVITY SETTINGS
+            </button>
+
+            <button
+              type="button"
+              onClick={saveConfiguration}
+              className="mt-3 w-full rounded-xl bg-[#20d9e8] px-4 py-3 text-sm font-black text-[#061216] hover:bg-[#08aebe]"
+            >
+              SAVE CONFIGURATION
             </button>
           </section>
         )}
