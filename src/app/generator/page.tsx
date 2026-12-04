@@ -127,6 +127,8 @@ export default function GeneratorPage() {
   const [aim, setAim] = useState("Precise");
 
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [settingsOrigin, setSettingsOrigin] = useState<"database" | "experimental" | null>(null);
+  const [profileType, setProfileType] = useState<"tested" | "experimental" | null>(null);
 
   const deviceName = selectedDevice?.name || customDevice;
   const searchTerm = query.trim();
@@ -135,6 +137,8 @@ export default function GeneratorPage() {
     setSelectedDevice(details);
     setCustomDevice("");
     setSettings(null);
+    setSettingsOrigin(null);
+    setProfileType(null);
 
     const detectedRam =
       details.variant?.memory?.ram_gb ?? details.ram_gb;
@@ -297,13 +301,58 @@ export default function GeneratorPage() {
     setSearchError("");
     setDeviceError("");
     setSettings(null);
+    setSettingsOrigin(null);
+    setProfileType(null);
     setRam("Not sure");
     setStorage("Not sure");
     setRefreshRate("Not sure");
   }
 
-  function generateSensi() {
+  async function generateSensi() {
     if (!deviceName) return;
+
+    try {
+      const response = await fetch(
+        `/api/sensitivities?device=${encodeURIComponent(deviceName)}`,
+        { cache: "no-store" }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        const ramNumber = Number.parseInt(ram);
+        const refreshNumber = Number.parseInt(refreshRate);
+
+        const profile = (data.configurations ?? []).find(
+          (item: {
+            device_name?: string;
+            ram_gb?: number | null;
+            refresh_rate_hz?: number | null;
+          }) =>
+            item.device_name?.trim().toLowerCase() === deviceName.trim().toLowerCase() &&
+            (item.ram_gb == null || !Number.isFinite(ramNumber) || item.ram_gb === ramNumber) &&
+            (item.refresh_rate_hz == null || !Number.isFinite(refreshNumber) || item.refresh_rate_hz === refreshNumber)
+        );
+
+        if (profile) {
+          setSettings({
+            general: profile.general,
+            redDot: profile.red_dot,
+            scope2x: profile.scope_2x,
+            scope4x: profile.scope_4x,
+            sniper: profile.sniper,
+            freeLook: profile.free_look,
+          });
+          setSettingsOrigin("database");
+          setProfileType(profile.config_type === "tested" ? "tested" : "experimental");
+          return;
+        }
+      }
+    } catch (error) {
+      console.warn("Sensitivity database unavailable; using experimental generator.", error);
+    }
+
+    setSettingsOrigin("experimental");
+    setProfileType(null);
 
     let base = 175;
 
@@ -789,8 +838,9 @@ export default function GeneratorPage() {
               </p>
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Experimental algorithm-generated values. These are starting
-                suggestions, not verified device-specific settings.
+                {settingsOrigin === "database"
+                  ? `Approved database profile · ${profileType === "tested" ? "Tested" : "Experimental"}`
+                  : "Experimental algorithm-generated values. These are starting suggestions, not verified device-specific settings."}
               </p>
             </div>
 
