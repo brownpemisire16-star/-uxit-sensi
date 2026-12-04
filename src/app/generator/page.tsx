@@ -129,14 +129,25 @@ export default function GeneratorPage() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [settingsOrigin, setSettingsOrigin] = useState<"database" | "experimental" | null>(null);
   const [profileType, setProfileType] = useState<"tested" | "experimental" | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+  const [generationNote, setGenerationNote] = useState("");
 
   const deviceName = selectedDevice?.name || customDevice;
   const searchTerm = query.trim();
 
+  function clearGeneratedResult() {
+    setSettings(null);
+    setSettingsOrigin(null);
+    setProfileType(null);
+    setGenerationError("");
+    setGenerationNote("");
+  }
+
   function applyDeviceDetails(details: DeviceRecord) {
     setSelectedDevice(details);
     setCustomDevice("");
-    setSettings(null);
+    clearGeneratedResult();
     setSettingsOrigin(null);
     setProfileType(null);
 
@@ -266,7 +277,7 @@ export default function GeneratorPage() {
     setDeviceError("");
     setSelectedDevice(null);
     setCustomDevice("");
-    setSettings(null);
+    clearGeneratedResult();
     setLoadingDevice(true);
 
     try {
@@ -300,7 +311,7 @@ export default function GeneratorPage() {
     setResults([]);
     setSearchError("");
     setDeviceError("");
-    setSettings(null);
+    clearGeneratedResult();
     setSettingsOrigin(null);
     setProfileType(null);
     setRam("Not sure");
@@ -309,88 +320,186 @@ export default function GeneratorPage() {
   }
 
   async function generateSensi() {
-    if (!deviceName) return;
+    const currentDeviceName = deviceName.trim();
 
-    try {
-      const response = await fetch(
-        `/api/sensitivities?device=${encodeURIComponent(deviceName)}`,
-        { cache: "no-store" }
-      );
+    if (!currentDeviceName || generating) return;
 
-      if (response.ok) {
-        const data = await response.json();
-        const ramNumber = Number.parseInt(ram);
-        const refreshNumber = Number.parseInt(refreshRate);
-
-        const profile = (data.configurations ?? []).find(
-          (item: {
-            device_name?: string;
-            ram_gb?: number | null;
-            refresh_rate_hz?: number | null;
-          }) =>
-            item.device_name?.trim().toLowerCase() === deviceName.trim().toLowerCase() &&
-            (item.ram_gb == null || !Number.isFinite(ramNumber) || item.ram_gb === ramNumber) &&
-            (item.refresh_rate_hz == null || !Number.isFinite(refreshNumber) || item.refresh_rate_hz === refreshNumber)
-        );
-
-        if (profile) {
-          setSettings({
-            general: profile.general,
-            redDot: profile.red_dot,
-            scope2x: profile.scope_2x,
-            scope4x: profile.scope_4x,
-            sniper: profile.sniper,
-            freeLook: profile.free_look,
-          });
-          setSettingsOrigin("database");
-          setProfileType(profile.config_type === "tested" ? "tested" : "experimental");
-          return;
-        }
-      }
-    } catch (error) {
-      console.warn("Sensitivity database unavailable; using experimental generator.", error);
-    }
-
-    setSettingsOrigin("experimental");
+    setGenerating(true);
+    setGenerationError("");
+    setGenerationNote("");
+    setSettings(null);
+    setSettingsOrigin(null);
     setProfileType(null);
 
-    let base = 175;
+    try {
+      let matchedProfile: {
+        device_name?: string;
+        ram_gb?: number | null;
+        refresh_rate_hz?: number | null;
+        general?: number;
+        red_dot?: number;
+        scope_2x?: number;
+        scope_4x?: number;
+        sniper?: number;
+        free_look?: number;
+        config_type?: string;
+        source_name?: string | null;
+      } | null = null;
 
-    const ramNumber = Number.parseInt(ram);
-    const refreshNumber = Number.parseInt(refreshRate);
+      try {
+        const response = await fetch(
+          `/api/sensitivities?device=${encodeURIComponent(currentDeviceName)}`,
+          { cache: "no-store" }
+        );
 
-    if (ramNumber === 4) base -= 8;
-    if (ramNumber === 6) base -= 3;
-    if (ramNumber === 8) base += 3;
-    if (ramNumber === 12) base += 6;
-    if (ramNumber >= 16) base += 8;
+        if (response.ok) {
+          const data = await response.json();
+          const configurations = Array.isArray(data.configurations)
+            ? data.configurations
+            : [];
 
-    if (refreshNumber === 90) base += 3;
-    if (refreshNumber === 120) base += 7;
-    if (refreshNumber >= 144) base += 9;
+          const ramNumber = Number.parseInt(ram, 10);
+          const refreshNumber = Number.parseInt(refreshRate, 10);
 
-    if (fingers === "2") base -= 5;
-    if (fingers === "4") base += 5;
-    if (fingers === "5") base += 7;
-    if (fingers === "6") base += 8;
+          const candidates = configurations.filter(
+            (item: {
+              device_name?: string;
+              ram_gb?: number | null;
+              refresh_rate_hz?: number | null;
+            }) =>
+              item.device_name?.trim().toLowerCase() ===
+                currentDeviceName.toLowerCase() &&
+              (item.ram_gb == null ||
+                (Number.isFinite(ramNumber) && item.ram_gb === ramNumber)) &&
+              (item.refresh_rate_hz == null ||
+                (Number.isFinite(refreshNumber) && item.refresh_rate_hz === refreshNumber))
+          );
 
-    if (gyro === "Yes") base -= 10;
-    if (style === "Aggressive") base += 8;
-    if (style === "Steady") base -= 7;
-    if (aim === "Fast drag") base += 7;
-    if (aim === "Precise") base -= 4;
+          candidates.sort(
+            (
+              a: { ram_gb?: number | null; refresh_rate_hz?: number | null },
+              b: { ram_gb?: number | null; refresh_rate_hz?: number | null }
+            ) =>
+              Number(b.ram_gb != null) +
+              Number(b.refresh_rate_hz != null) -
+              Number(a.ram_gb != null) -
+              Number(a.refresh_rate_hz != null)
+          );
 
-    const clamp = (value: number) =>
-      Math.max(0, Math.min(200, Math.round(value)));
+          const candidate = candidates[0];
 
-    setSettings({
-      general: clamp(base),
-      redDot: clamp(base - 12),
-      scope2x: clamp(base - 25),
-      scope4x: clamp(base - 39),
-      sniper: clamp(base - 65),
-      freeLook: clamp(base - 5),
-    });
+          if (
+            candidate &&
+            [
+              candidate.general,
+              candidate.red_dot,
+              candidate.scope_2x,
+              candidate.scope_4x,
+              candidate.sniper,
+              candidate.free_look,
+            ].every(
+              (value: unknown) =>
+                typeof value === "number" &&
+                Number.isFinite(value) &&
+                value >= 0 &&
+                value <= 200
+            )
+          ) {
+            matchedProfile = candidate;
+          }
+        }
+      } catch (error) {
+        console.warn("Database unavailable; using experimental generation.", error);
+      }
+
+      if (matchedProfile) {
+        setSettings({
+          general: matchedProfile.general!,
+          redDot: matchedProfile.red_dot!,
+          scope2x: matchedProfile.scope_2x!,
+          scope4x: matchedProfile.scope_4x!,
+          sniper: matchedProfile.sniper!,
+          freeLook: matchedProfile.free_look!,
+        });
+
+        setSettingsOrigin("database");
+        setProfileType(
+          matchedProfile.config_type === "tested" ? "tested" : "experimental"
+        );
+        setGenerationNote(
+          matchedProfile.source_name
+            ? `Approved database profile from ${matchedProfile.source_name}.`
+            : "Matched an approved database profile for this device."
+        );
+        return;
+      }
+
+      // Experimental starting estimate, not a tested configuration.
+      let base = 175;
+      const ramNumber = Number.parseInt(ram, 10);
+      const refreshNumber = Number.parseInt(refreshRate, 10);
+      const factors: string[] = [];
+
+      if (Number.isFinite(ramNumber)) {
+        if (ramNumber === 4) base -= 8;
+        if (ramNumber === 6) base -= 3;
+        if (ramNumber === 8) base += 3;
+        if (ramNumber === 12) base += 6;
+        if (ramNumber >= 16) base += 8;
+        factors.push(`${ramNumber} GB RAM`);
+      }
+
+      if (Number.isFinite(refreshNumber)) {
+        if (refreshNumber === 90) base += 3;
+        if (refreshNumber === 120) base += 7;
+        if (refreshNumber >= 144) base += 9;
+        factors.push(`${refreshNumber} Hz refresh rate`);
+      }
+
+      if (fingers === "2") base -= 5;
+      if (fingers === "4") base += 5;
+      if (fingers === "5") base += 7;
+      if (fingers === "6") base += 8;
+      factors.push(`${fingers}-finger layout`);
+
+      if (gyro === "Yes") {
+        base -= 10;
+        factors.push("gyro enabled");
+      } else {
+        factors.push("gyro disabled");
+      }
+
+      if (style === "Aggressive") base += 8;
+      if (style === "Steady") base -= 7;
+      factors.push(`${style.toLowerCase()} gameplay`);
+
+      if (aim === "Fast drag") base += 7;
+      if (aim === "Precise") base -= 4;
+      factors.push(`${aim.toLowerCase()} aim preference`);
+
+      const clamp = (value: number) =>
+        Math.max(0, Math.min(200, Math.round(value)));
+
+      setSettings({
+        general: clamp(base),
+        redDot: clamp(base - 12),
+        scope2x: clamp(base - 25),
+        scope4x: clamp(base - 39),
+        sniper: clamp(base - 65),
+        freeLook: clamp(base - 5),
+      });
+
+      setSettingsOrigin("experimental");
+      setProfileType(null);
+      setGenerationNote(
+        `Experimental estimate based on: ${factors.join(", ")}. Storage is shown for reference, not used as a sensitivity measurement. These values are starting points to test and adjust in-game.`
+      );
+    } catch (error) {
+      console.error("Sensitivity generation failed:", error);
+      setGenerationError("Generation failed. Please try again.");
+    } finally {
+      setGenerating(false);
+    }
   }
 
   const settingRows: { key: keyof Settings; label: string }[] = [
@@ -460,6 +569,8 @@ export default function GeneratorPage() {
       `RAM: ${ram}`,
       `Storage: ${storage}`,
       `Refresh rate: ${refreshRate}`,
+      `Profile type: ${settingsOrigin === "database" ? profileType : "experimental"}`,
+      generationNote,
       "",
       ...settingRows.map(
         (row) => `${row.label}: ${settings[row.key]}`
@@ -534,12 +645,12 @@ export default function GeneratorPage() {
 
             <div className="relative">
               <input
-                value={query}
+                disabled={generating} value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);
                   setSelectedDevice(null);
                   setCustomDevice("");
-                  setSettings(null);
+                  clearGeneratedResult();
                   setDeviceError("");
                 }}
                 placeholder="Search any iPhone or Android model..."
@@ -598,7 +709,7 @@ export default function GeneratorPage() {
                       onClick={useCustomDevice}
                       className="mt-2 text-sm font-bold text-blue-600 hover:underline"
                     >
-                      Use "{searchTerm}" as a custom device
+                      Use &quot;{searchTerm}&quot; as a custom device
                     </button>
                   </div>
                 )}
@@ -688,10 +799,10 @@ export default function GeneratorPage() {
               <div>
                 <label className="mb-2 block text-sm font-bold">RAM</label>
                 <select
-                  value={ram}
+                  disabled={generating} value={ram}
                   onChange={(event) => {
                     setRam(event.target.value);
-                    setSettings(null);
+                    clearGeneratedResult();
                   }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
@@ -709,8 +820,8 @@ export default function GeneratorPage() {
                   Storage
                 </label>
                 <select
-                  value={storage}
-                  onChange={(event) => setStorage(event.target.value)}
+                  disabled={generating} value={storage}
+                  onChange={(event) => { setStorage(event.target.value); clearGeneratedResult(); }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
                   {!storageOptions.includes(storage) && (
@@ -727,10 +838,10 @@ export default function GeneratorPage() {
                   Refresh rate
                 </label>
                 <select
-                  value={refreshRate}
+                  disabled={generating} value={refreshRate}
                   onChange={(event) => {
                     setRefreshRate(event.target.value);
-                    setSettings(null);
+                    clearGeneratedResult();
                   }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
@@ -756,8 +867,8 @@ export default function GeneratorPage() {
                   Number of fingers
                 </label>
                 <select
-                  value={fingers}
-                  onChange={(event) => setFingers(event.target.value)}
+                  disabled={generating} value={fingers}
+                  onChange={(event) => { setFingers(event.target.value); clearGeneratedResult(); }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
                   {["2", "3", "4", "5", "6"].map((value) => (
@@ -773,8 +884,8 @@ export default function GeneratorPage() {
                   Do you use gyroscope?
                 </label>
                 <select
-                  value={gyro}
-                  onChange={(event) => setGyro(event.target.value)}
+                  disabled={generating} value={gyro}
+                  onChange={(event) => { setGyro(event.target.value); clearGeneratedResult(); }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
                   <option>No</option>
@@ -787,8 +898,8 @@ export default function GeneratorPage() {
                   Gameplay style
                 </label>
                 <select
-                  value={style}
-                  onChange={(event) => setStyle(event.target.value)}
+                  disabled={generating} value={style}
+                  onChange={(event) => { setStyle(event.target.value); clearGeneratedResult(); }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
                   <option>Balanced</option>
@@ -802,8 +913,8 @@ export default function GeneratorPage() {
                   Aim preference
                 </label>
                 <select
-                  value={aim}
-                  onChange={(event) => setAim(event.target.value)}
+                  disabled={generating} value={aim}
+                  onChange={(event) => { setAim(event.target.value); clearGeneratedResult(); }}
                   className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-blue-500"
                 >
                   <option>Precise</option>
@@ -814,13 +925,19 @@ export default function GeneratorPage() {
             </div>
           </div>
 
+          {generationError && (
+            <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+              {generationError}
+            </p>
+          )}
+
           <button
             type="button"
             onClick={generateSensi}
-            disabled={!deviceName || loadingDevice}
+            disabled={!deviceName || loadingDevice || generating}
             className="w-full rounded-2xl bg-blue-600 px-5 py-4 text-sm font-black tracking-wider text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            GENERATE SENSI
+            {generating ? "GENERATING..." : settings ? "GENERATE AGAIN" : "GENERATE SENSI"}
           </button>
         </section>
 
@@ -841,6 +958,23 @@ export default function GeneratorPage() {
                 {settingsOrigin === "database"
                   ? `Approved database profile · ${profileType === "tested" ? "Tested" : "Experimental"}`
                   : "Experimental algorithm-generated values. These are starting suggestions, not verified device-specific settings."}
+              </p>
+            </div>
+
+            {generationNote && (
+              <p className="mb-4 rounded-xl border border-blue-100 bg-white p-3 text-xs leading-5 text-slate-600">
+                {generationNote}
+              </p>
+            )}
+
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <p className="text-xs font-bold text-amber-800">DPI guidance</p>
+              <p className="mt-1 text-xs leading-5 text-amber-900">
+                UXIT SENSI does not change your phone&apos;s system DPI. There is
+                no universal best DPI for every device. Keep your current
+                display setting while testing these in-game values. If you
+                adjust display scaling, make small changes and restore the
+                default if text or menus become difficult to use.
               </p>
             </div>
 
