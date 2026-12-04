@@ -9,6 +9,7 @@ const links = [
   { label: "Generator", href: "/generator" },
   { label: "Devices", href: "/devices" },
   { label: "Research", href: "/research" },
+  { label: "Evidence Centre", href: "/evidence" },
   { label: "Gaming Tools", href: "/tools" },
   { label: "Community", href: "/community" },
   { label: "Help", href: "/help" },
