@@ -165,3 +165,157 @@ button, input { font: inherit; }
 }
 
 @source "../";
+
+
+/* UXIT SENSI: ORIGINAL DARK CYAN THEME — ALL PAGES */
+:root {
+  --blue: #20d9e8;
+  --blue-dark: #08aebe;
+  --pale: #10252d;
+  --ink: #edf7fa;
+  --muted: #91a7b0;
+  --white: #ffffff;
+}
+
+body {
+  background: #080d12;
+  color: #edf7fa;
+}
+
+/* Original homepage theme */
+.navbar {
+  background: #0b1219;
+  border-bottom: 1px solid #1b303a;
+}
+.nav-links { color: #9aabb5; }
+.nav-links a:hover { color: #20d9e8; }
+.nav-button { color: #061216; }
+.brand b { color: #20d9e8; }
+
+.hero {
+  background: radial-gradient(ellipse at 83% 48%, #12313b 0, #080d12 55%);
+}
+.announcement {
+  background: #10252d;
+  border-color: #24505a;
+  color: #20d9e8;
+}
+.hero h1 { color: #f1f8fa; }
+.hero-description, .hero-trust { color: #91a7b0; }
+.secondary-button {
+  color: #eaf5f7;
+  background: #101a22;
+  border-color: #2a3b45;
+}
+.device-card {
+  background: linear-gradient(145deg, #14232c, #0c151c);
+  border-color: #25434d;
+  box-shadow: 0 28px 70px #0008;
+}
+.verified-label, .bar-heading { color: #9aabb5; }
+.visual-subtitle, .visual-footer { color: #8299a4; }
+.visual-footer { border-color: #29404a; }
+.bar-track { background: #263b45; }
+.floating-tag {
+  background: #14232c;
+  border-color: #294b56;
+  color: #20d9e8;
+}
+.stats {
+  background: #0c151c;
+  border-color: #1c303a;
+}
+.stats span { color: #9aabb5; }
+.generator-section { background: #080d12; }
+.features-section { background: #0c151c; }
+.section-heading h2, .bottom-cta h2 { color: #edf7fa; }
+.section-heading p, .bottom-cta p { color: #91a7b0; }
+.search-box {
+  background: #111d25;
+  border-color: #29414c;
+  box-shadow: none;
+}
+.search-box input { color: #edf7fa; }
+.search-box input::placeholder { color: #748a95; }
+.device-item, .feature-card {
+  background: #111d25;
+  border-color: #263d48;
+}
+.device-item:hover { border-color: #20d9e8; }
+.device-info strong, .feature-card h3 { color: #edf7fa; }
+.device-info span, .feature-card p { color: #91a7b0; }
+.phone-icon, .feature-icon {
+  background: #16323a;
+  color: #20d9e8;
+}
+.empty-state { background: #111d25; color: #edf7fa; }
+.empty-state p { color: #91a7b0; }
+.bottom-cta {
+  background: linear-gradient(180deg, #080d12, #10212a);
+}
+.footer {
+  background: #080d12;
+  border-color: #1b303a;
+}
+.footer p, .copyright { color: #8299a4; }
+
+/* Shared navigation boxes */
+.site-nav a, .navbar .nav-links a {
+  border-color: #29414c;
+  background-color: #111d25;
+}
+.site-nav a:hover, .navbar .nav-links a:hover {
+  border-color: #20d9e8;
+}
+
+/* Dark surfaces across every page */
+[class~="bg-white"],
+[class~="bg-[#ffffff]"],
+[class~="bg-white/95"] {
+  background-color: #111d25 !important;
+}
+[class~="bg-[#f7faff]"],
+[class~="bg-[#f5faff]"],
+[class~="bg-[#f5f9fe]"],
+[class~="bg-[#eaf4ff]"] {
+  background-color: #0c151c !important;
+}
+
+/* Text colours across every page */
+[class~="text-[#10213a]"],
+[class~="text-[#243b59]"],
+[class~="text-[#275078]"] {
+  color: #edf7fa !important;
+}
+[class~="text-[#718198]"],
+[class~="text-[#8191a5]"],
+[class~="text-[#91a0b3]"],
+[class~="text-[#8998aa]"] {
+  color: #91a7b0 !important;
+}
+[class~="text-[#087bff]"] { color: #20d9e8 !important; }
+
+/* Borders and cyan accents */
+[class~="border-[#dce8f5]"],
+[class~="border-[#d5e2f0]"],
+[class~="border-[#cfe3fa]"],
+[class~="border-[#e7eef7]"],
+[class~="border-[#e4edf7]"] {
+  border-color: #263d48 !important;
+}
+[class~="border-[#087bff]"] { border-color: #20d9e8 !important; }
+[class~="bg-[#087bff]"] {
+  background-color: #20d9e8 !important;
+}
+[class~="hover:bg-[#0564dc]"]:hover,
+[class~="hover:bg-[#087bff]"]:hover {
+  background-color: #08aebe !important;
+}
+
+/* Form controls */
+input, select, textarea {
+  color-scheme: dark;
+}
+input::placeholder, textarea::placeholder {
+  color: #748a95;
+}
