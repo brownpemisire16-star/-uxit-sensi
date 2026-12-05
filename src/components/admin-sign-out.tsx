@@ -9,5 +9,5 @@ export default function AdminSignOut() {
     window.location.href = "/admin/login";
   }
 
-  return <button onClick={signOut} className="rounded-xl border border-[#35515d] px-4 py-2 text-sm font-bold text-[#edf7fa] hover:border-[#20d9e8]">Sign out</button>;
+  return <button onClick={signOut} className="rounded-xl border border-[#d5e2f0] px-4 py-2 text-sm font-bold text-[#275078] hover:border-[#087bff]">Sign out</button>;
 }

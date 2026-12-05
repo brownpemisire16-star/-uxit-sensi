@@ -96,6 +96,24 @@ function getRefreshRate(display?: DeviceDisplay): number | null {
   return null;
 }
 
+function getDisplayDpi(display?: DeviceDisplay): number | null {
+  if (!display) return null;
+
+  const resolution = readable(display.resolution);
+  const match = resolution.match(/(\d{3,5})\s*[x×]\s*(\d{3,5})/i);
+  const inches = display.size_inch ?? display.size_inches;
+
+  if (!match || typeof inches !== "number" || inches <= 0) {
+    return null;
+  }
+
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  const dpi = Math.sqrt(width * width + height * height) / inches;
+
+  return Number.isFinite(dpi) ? Math.round(dpi) : null;
+}
+
 function getStorage(device: DeviceRecord): number | null {
   const variantStorage = device.variant?.memory?.storage_gb;
 
@@ -147,6 +165,7 @@ export default function GeneratorPage() {
     `${selectedDevice?.os || ""} ${selectedDevice?.brand?.name || ""} ${deviceName}`
   );
   const searchTerm = query.trim();
+  const displayDpi = getDisplayDpi(selectedDevice?.display);
 
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
 
@@ -739,6 +758,7 @@ function copySettings() {
       "📱 *DEVICE INFORMATION*",
       `• Model: ${deviceName}`,
       `• System: ${system}`,
+      `• Display DPI (estimated): ${isAppleDevice ? "Not applicable" : displayDpi !== null ? displayDpi : "Unavailable"}`,
       `• RAM: ${known(ram)}`,
       `• Storage: ${known(storage)}`,
       `• Refresh Rate: ${known(refreshRate)}`,
@@ -757,10 +777,10 @@ function copySettings() {
       ...graphicsOptions,
       "",
       "💡 *PRO TIPS*",
-      "• Treat these values as starting points.",
-      "• Test each sensitivity setting in-game.",
-      "• Adjust gradually to find what feels comfortable.",
-      "• Storage is displayed for reference, not used to calculate sensitivity.",
+      "• Practise your aim in Training Ground.",
+      "• Keep your fire button comfortable.",
+      "• Avoid changing sensitivity too often.",
+      "• Test your settings before ranked matches.",
       "",
       "📞 *PREMIUM SUPPORT*",
       "Direct: +234 916 124 9880",
@@ -810,10 +830,10 @@ function copySettings() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#111d25] px-4 py-10 text-[#edf7fa]">
+    <main className="min-h-screen bg-[#ffffff] px-4 py-10 text-[#10213a]">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 text-center">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-[#20d9e8]">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-[#087bff]">
             UXIT SENSI
           </p>
 
@@ -821,14 +841,14 @@ function copySettings() {
             Sensitivity Generator
           </h1>
 
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#91a7b0] sm:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#718198] sm:text-base">
             Identify your exact Android or iPhone model, choose your
             gameplay preferences and generate a starting sensitivity
             profile for Free Fire.
           </p>
         </div>
 
-        <section className="rounded-3xl border border-[#263d48] bg-[#111d25] p-5 shadow-sm sm:p-8">
+        <section className="rounded-3xl border border-[#dce8f5] bg-[#ffffff] p-5 shadow-sm sm:p-8">
           <div className="mb-6">
             <label className="mb-2 block text-sm font-bold">
               Search your phone model
@@ -846,11 +866,11 @@ function copySettings() {
                 }}
                 placeholder="Search any iPhone or Android model..."
                 autoComplete="off"
-                className="w-full rounded-2xl border border-[#29414c] bg-[#0c151c] px-4 py-4 text-sm outline-none transition focus:border-[#20d9e8] focus:ring-4 focus:ring-[#20d9e8]/10"
+                className="w-full rounded-2xl border border-[#29414c] bg-[#f7faff] px-4 py-4 text-sm outline-none transition focus:border-[#087bff] focus:ring-4 focus:ring-[#087bff]/10"
               />
 
               {loadingSearch && (
-                <p className="mt-2 text-xs text-[#20d9e8]">
+                <p className="mt-2 text-xs text-[#087bff]">
                   Searching the international phone database...
                 </p>
               )}
@@ -860,24 +880,24 @@ function copySettings() {
               )}
 
               {searchTerm.length === 1 && (
-                <p className="mt-2 text-xs text-[#8299a4]">
+                <p className="mt-2 text-xs text-[#8191a5]">
                   Type at least 2 characters to search.
                 </p>
               )}
 
               {results.length > 0 && (
-                <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-[#263d48] bg-[#111d25] p-2 shadow-xl">
+                <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-[#dce8f5] bg-[#ffffff] p-2 shadow-xl">
                   {results.map((device) => (
                     <button
                       key={device.slug}
                       type="button"
                       onClick={() => chooseDevice(device)}
-                      className="flex w-full flex-col rounded-xl px-3 py-3 text-left hover:bg-[#16323a]"
+                      className="flex w-full flex-col rounded-xl px-3 py-3 text-left hover:bg-[#eaf4ff]"
                     >
-                      <span className="font-semibold text-[#edf7fa]">
+                      <span className="font-semibold text-[#10213a]">
                         {device.name}
                       </span>
-                      <span className="mt-1 break-all text-xs text-[#8299a4]">
+                      <span className="mt-1 break-all text-xs text-[#8191a5]">
                         Record: {device.slug}
                       </span>
                     </button>
@@ -891,14 +911,14 @@ function copySettings() {
                 results.length === 0 &&
                 !selectedDevice &&
                 !customDevice && (
-                  <div className="mt-2 rounded-xl border border-[#263d48] bg-[#111d25] p-3">
-                    <p className="text-sm text-[#91a7b0]">
+                  <div className="mt-2 rounded-xl border border-[#dce8f5] bg-[#ffffff] p-3">
+                    <p className="text-sm text-[#718198]">
                       No matching model found in the current database.
                     </p>
                     <button
                       type="button"
                       onClick={useCustomDevice}
-                      className="mt-2 text-sm font-bold text-[#20d9e8] hover:underline"
+                      className="mt-2 text-sm font-bold text-[#087bff] hover:underline"
                     >
                       Use &quot;{searchTerm}&quot; as a custom device
                     </button>
@@ -907,7 +927,7 @@ function copySettings() {
             </div>
 
             {loadingDevice && (
-              <p className="mt-3 text-sm text-[#20d9e8]">
+              <p className="mt-3 text-sm text-[#087bff]">
                 Identifying exact model and variant...
               </p>
             )}
@@ -917,9 +937,9 @@ function copySettings() {
             )}
 
             {deviceName && !loadingDevice && (
-              <div className="mt-3 rounded-xl bg-[#10252d] p-3 text-sm">
+              <div className="mt-3 rounded-xl bg-[#edf6ff] p-3 text-sm">
                 <p>
-                  <span className="font-semibold text-[#20d9e8]">
+                  <span className="font-semibold text-[#087bff]">
                     Selected device:
                   </span>{" "}
                   {deviceName}
@@ -927,11 +947,11 @@ function copySettings() {
 
                 {selectedDevice && (
                   <>
-                    <p className="mt-1 break-all text-xs text-[#91a7b0]">
+                    <p className="mt-1 break-all text-xs text-[#718198]">
                       Exact database record: {selectedDevice.slug}
                     </p>
 
-                    <p className="mt-1 text-xs text-[#91a7b0]">
+                    <p className="mt-1 text-xs text-[#718198]">
                       Source verification:{" "}
                       {selectedDevice.verified
                         ? "Marked verified by source"
@@ -943,9 +963,9 @@ function copySettings() {
                         {deviceSpecs.map(([label, value]) => (
                           <div
                             key={label}
-                            className="rounded-lg bg-[#111d25] p-2"
+                            className="rounded-lg bg-[#ffffff] p-2"
                           >
-                            <p className="text-xs text-[#8299a4]">{label}</p>
+                            <p className="text-xs text-[#8191a5]">{label}</p>
                             <p className="mt-1 break-words text-xs font-bold text-[#c8d7dc]">
                               {value}
                             </p>
@@ -959,7 +979,7 @@ function copySettings() {
                         href={selectedDevice.source_urls[0]}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-3 inline-block text-xs text-[#20d9e8] underline"
+                        className="mt-3 inline-block text-xs text-[#087bff] underline"
                       >
                         View device source
                       </a>
@@ -968,7 +988,7 @@ function copySettings() {
                 )}
 
                 {customDevice && (
-                  <p className="mt-1 text-xs text-[#91a7b0]">
+                  <p className="mt-1 text-xs text-[#718198]">
                     Custom entry · specifications have not been verified.
                   </p>
                 )}
@@ -977,11 +997,11 @@ function copySettings() {
           </div>
 
           <div className="mb-6">
-            <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#20d9e8]">
+            <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#087bff]">
               Device variant
             </h2>
 
-            <p className="mb-4 text-xs leading-5 text-[#91a7b0]">
+            <p className="mb-4 text-xs leading-5 text-[#718198]">
               Detected values are filled from the selected database record.
               Adjust them if your exact phone variant is different.
             </p>
@@ -995,7 +1015,7 @@ function copySettings() {
                     setRam(event.target.value);
                     clearGeneratedResult();
                   }}
-                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]"
                 >
                   {!ramOptions.includes(ram) && (
                     <option>{ram}</option>
@@ -1013,7 +1033,7 @@ function copySettings() {
                 <select
                   disabled={generating} value={storage}
                   onChange={(event) => { setStorage(event.target.value); clearGeneratedResult(); }}
-                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]"
                 >
                   {!storageOptions.includes(storage) && (
                     <option>{storage}</option>
@@ -1034,7 +1054,7 @@ function copySettings() {
                     setRefreshRate(event.target.value);
                     clearGeneratedResult();
                   }}
-                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]"
                 >
                   {!refreshOptions.includes(refreshRate) && (
                     <option>{refreshRate}</option>
@@ -1057,7 +1077,7 @@ function copySettings() {
                     setFireButtonSize(event.target.value);
                     clearGeneratedResult();
                   }}
-                  className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]"
+                  className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]"
                 >
                   <option value="">Select Fire Button Size</option>
                   {Array.from({ length: 15 }, (_, i) => String(30 + i * 5)).map((value) => (
@@ -1070,21 +1090,21 @@ function copySettings() {
 
           {isAppleDevice ? (
             <div className="mb-6">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#20d9e8]">
+              <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#087bff]">
                 iPhone / iOS settings
               </h2>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-bold">Cursor Speed</label>
-                  <select disabled={generating} value={cursorSpeed} onChange={(event) => { setCursorSpeed(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={cursorSpeed} onChange={(event) => { setCursorSpeed(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     {Array.from({ length: 201 }, (_, i) => String(i)).map((value) => <option key={value} value={value}>{value}</option>)}
                   </select>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Touch Accommodations</label>
-                  <select disabled={generating} value={touchAccommodations} onChange={(event) => { setTouchAccommodations(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={touchAccommodations} onChange={(event) => { setTouchAccommodations(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>Off</option>
                     <option>On</option>
                   </select>
@@ -1092,14 +1112,14 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Switch Control Loops</label>
-                  <select disabled={generating} value={switchControlLoops} onChange={(event) => { setSwitchControlLoops(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={switchControlLoops} onChange={(event) => { setSwitchControlLoops(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     {["1", "2", "3", "5", "10"].map((value) => <option key={value} value={value}>{value}</option>)}
                   </select>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Scanning Mode</label>
-                  <select disabled={generating} value={scanningMode} onChange={(event) => { setScanningMode(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={scanningMode} onChange={(event) => { setScanningMode(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>Precise</option>
                     <option>Automatic</option>
                     <option>Manual</option>
@@ -1108,7 +1128,7 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">FPS</label>
-                  <select disabled={generating} value={fps} onChange={(event) => { setFps(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={fps} onChange={(event) => { setFps(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>High</option>
                     <option>Ultra</option>
                   </select>
@@ -1116,7 +1136,7 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Graphics</label>
-                  <select disabled={generating} value={graphics} onChange={(event) => { setGraphics(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={graphics} onChange={(event) => { setGraphics(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>Smooth</option>
                     <option>Standard</option>
                     <option>High</option>
@@ -1126,7 +1146,7 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">High Resolution</label>
-                  <select disabled={generating} value={highResolution} onChange={(event) => { setHighResolution(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={highResolution} onChange={(event) => { setHighResolution(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>Off</option>
                     <option>Low</option>
                     <option>Medium</option>
@@ -1136,33 +1156,33 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Shadow</label>
-                  <select disabled={generating} value={shadow} onChange={(event) => { setShadow(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={shadow} onChange={(event) => { setShadow(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>On</option>
                     <option>Off</option>
                   </select>
                 </div>
               </div>
-              <p className="mt-3 text-xs leading-5 text-[#91a7b0]">
+              <p className="mt-3 text-xs leading-5 text-[#718198]">
                 iOS accessibility options are copied as selected preferences; they are not required Free Fire performance settings.
               </p>
             </div>
           ) : (
             <div className="mb-6">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#20d9e8]">
+              <h2 className="mb-3 text-sm font-black uppercase tracking-wide text-[#087bff]">
                 Gameplay preferences
               </h2>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-bold">Number of fingers</label>
-                  <select disabled={generating} value={fingers} onChange={(event) => { setFingers(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={fingers} onChange={(event) => { setFingers(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     {["2", "3", "4", "5", "6"].map((value) => <option key={value} value={value}>{value} fingers</option>)}
                   </select>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Do you use gyroscope?</label>
-                  <select disabled={generating} value={gyro} onChange={(event) => { setGyro(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={gyro} onChange={(event) => { setGyro(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>No</option>
                     <option>Yes</option>
                   </select>
@@ -1170,7 +1190,7 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Gameplay style</label>
-                  <select disabled={generating} value={style} onChange={(event) => { setStyle(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={style} onChange={(event) => { setStyle(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>Balanced</option>
                     <option>Aggressive</option>
                     <option>Steady</option>
@@ -1179,7 +1199,7 @@ function copySettings() {
 
                 <div>
                   <label className="mb-2 block text-sm font-bold">Aim preference</label>
-                  <select disabled={generating} value={aim} onChange={(event) => { setAim(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#111d25] p-3 text-sm outline-none focus:border-[#20d9e8]">
+                  <select disabled={generating} value={aim} onChange={(event) => { setAim(event.target.value); clearGeneratedResult(); }} className="w-full rounded-xl border border-[#29414c] bg-[#ffffff] p-3 text-sm outline-none focus:border-[#087bff]">
                     <option>Precise</option>
                     <option>Fast drag</option>
                     <option>Balanced</option>
@@ -1198,26 +1218,26 @@ function copySettings() {
             type="button"
             onClick={generateSensi}
             disabled={!deviceName || loadingDevice || generating}
-            className="w-full rounded-2xl bg-[#20d9e8] px-5 py-4 text-sm font-black tracking-wider text-[#061216] transition hover:bg-[#08aebe] disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-[#087bff] px-5 py-4 text-sm font-black tracking-wider text-[#ffffff] transition hover:bg-[#08aebe] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {generating ? "GENERATING..." : settings ? "GENERATE AGAIN" : "GENERATE SENSI"}
           </button>
         </section>
 
         {settings && (
-          <section className="mt-6 rounded-3xl border border-[#294b56] bg-[#10252d]/50 p-5 sm:p-8">
+          <section className="mt-6 rounded-3xl border border-[#d5e2f0] bg-[#edf6ff]/50 p-5 sm:p-8">
             <div className="mb-6">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#20d9e8]">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#087bff]">
                 Your starting profile
               </p>
 
               <h2 className="mt-1 text-2xl font-black">{deviceName}</h2>
 
-              <p className="mt-1 text-xs text-[#91a7b0]">
+              <p className="mt-1 text-xs text-[#718198]">
                 {ram} RAM · {storage} storage · {refreshRate}
               </p>
 
-              <p className="mt-2 text-xs leading-5 text-[#91a7b0]">
+              <p className="mt-2 text-xs leading-5 text-[#718198]">
                 {settingsOrigin === "database"
                   ? `Approved database profile · ${profileType === "tested" ? "Tested" : "Experimental"}`
                   : "Experimental algorithm-generated values. These are starting suggestions, not verified device-specific settings."}
@@ -1225,19 +1245,28 @@ function copySettings() {
             </div>
 
             {generationNote && (
-              <p className="mb-4 rounded-xl border border-[#294b56] bg-[#111d25] p-3 text-xs leading-5 text-[#b2c3ca]">
+              <p className="mb-4 rounded-xl border border-[#d5e2f0] bg-[#ffffff] p-3 text-xs leading-5 text-[#b2c3ca]">
                 {generationNote}
               </p>
             )}
 
-            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <p className="text-xs font-bold text-amber-800">DPI guidance</p>
-              <p className="mt-1 text-xs leading-5 text-amber-900">
-                UXIT SENSI does not change your phone&apos;s system DPI. There is
-                no universal best DPI for every device. Keep your current
-                display setting while testing these in-game values. If you
-                adjust display scaling, make small changes and restore the
-                default if text or menus become difficult to use.
+            <div className="mb-4 rounded-2xl border border-[#d5e2f0] bg-white p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#087bff]">
+                {isAppleDevice ? "iOS display information" : "Estimated display DPI"}
+              </p>
+              <p className="mt-2 text-3xl font-black text-[#087bff]">
+                {isAppleDevice
+                  ? "Not applicable"
+                  : displayDpi !== null
+                    ? `${displayDpi} DPI`
+                    : "Unavailable"}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#718198]">
+                {isAppleDevice
+                  ? "iPhone and iPad do not use an Android-style adjustable DPI setting."
+                  : displayDpi !== null
+                    ? "Estimated physical screen density from the device resolution and screen size. This is not a recommended Android display-scaling change."
+                    : "Screen resolution or size is missing from the device catalogue, so a reliable estimate cannot be calculated. Keep your current display setting."}
               </p>
             </div>
 
@@ -1245,19 +1274,19 @@ function copySettings() {
               {settingRows.map((row) => (
                 <div
                   key={row.key}
-                  className="rounded-2xl border border-[#294b56] bg-[#111d25] p-4"
+                  className="rounded-2xl border border-[#d5e2f0] bg-[#ffffff] p-4"
                 >
-                  <p className="text-xs font-semibold text-[#91a7b0]">
+                  <p className="text-xs font-semibold text-[#718198]">
                     {row.label}
                   </p>
 
-                  <p className="mt-2 text-3xl font-black text-[#20d9e8]">
+                  <p className="mt-2 text-3xl font-black text-[#087bff]">
                     {settings[row.key]}
                   </p>
 
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#263b45]">
                     <div
-                      className="h-full rounded-full bg-[#20d9e8]"
+                      className="h-full rounded-full bg-[#087bff]"
                       style={{
                         width: `${(settings[row.key] / 200) * 100}%`,
                       }}
@@ -1270,7 +1299,7 @@ function copySettings() {
             <button
               type="button"
               onClick={copySettings}
-              className="mt-5 w-full rounded-xl border border-[#294b56] bg-[#111d25] px-4 py-3 text-sm font-bold text-[#20d9e8] hover:bg-[#16323a]"
+              className="mt-5 w-full rounded-xl border border-[#d5e2f0] bg-[#ffffff] px-4 py-3 text-sm font-bold text-[#087bff] hover:bg-[#eaf4ff]"
             >
               COPY SENSITIVITY SETTINGS
             </button>
@@ -1278,14 +1307,14 @@ function copySettings() {
             <button
               type="button"
               onClick={saveConfiguration}
-              className="mt-3 w-full rounded-xl bg-[#20d9e8] px-4 py-3 text-sm font-black text-[#061216] hover:bg-[#08aebe]"
+              className="mt-3 w-full rounded-xl bg-[#087bff] px-4 py-3 text-sm font-black text-[#ffffff] hover:bg-[#08aebe]"
             >
               SAVE CONFIGURATION
             </button>
           </section>
         )}
 
-        <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-5 text-[#8299a4]">
+        <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-5 text-[#8191a5]">
           Phone catalogue data is provided by TechAPI and may be incomplete.
           Missing specifications are not guessed. Sensitivity results are
           experimental recommendations to test and adjust in-game. UXIT SENSI

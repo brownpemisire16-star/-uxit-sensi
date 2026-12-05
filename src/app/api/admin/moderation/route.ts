@@ -130,6 +130,11 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: "Evidence submission not found." }, { status: 404 });
       }
 
+      await db.from("admin_activity_log").insert({
+        actor_id: user.id,
+        action: `evidence_${status}`,
+        details: { record_id: id },
+      });
       return NextResponse.json({ success: true, record: data });
     }
 
@@ -147,6 +152,11 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: "Sensitivity configuration not found." }, { status: 404 });
       }
 
+      await db.from("admin_activity_log").insert({
+        actor_id: user.id,
+        action: `sensitivity_${status}`,
+        details: { record_id: id },
+      });
       return NextResponse.json({ success: true, record: data });
     }
 

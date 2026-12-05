@@ -49,16 +49,16 @@ type Data = {
 
 type Tab = "overview" | "evidence" | "sensitivities";
 
-const panel = "rounded-2xl border border-[#263d48] bg-[#111d25] p-4 sm:p-5";
-const muted = "text-sm text-[#91a7b0]";
+const panel = "rounded-2xl border border-[#dce8f5] bg-[#ffffff] p-4 sm:p-5";
+const muted = "text-sm text-[#718198]";
 const button = "rounded-lg px-3 py-2 text-xs font-black transition disabled:opacity-50";
 
 function Status({ value }: { value: string }) {
   const colour = value === "approved"
-    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+    ? "border-emerald-500/40 bg-emerald-50 text-emerald-700"
     : value === "rejected"
-      ? "border-red-500/40 bg-red-500/10 text-red-300"
-      : "border-amber-500/40 bg-amber-500/10 text-amber-300";
+      ? "border-red-200 bg-red-50 text-red-700"
+      : "border-amber-500/40 bg-amber-500/10 text-amber-700";
 
   return <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-black uppercase ${colour}`}>{value || "unknown"}</span>;
 }
@@ -141,7 +141,7 @@ export default function AdminModeration() {
         ].map(([label, value]) => (
           <div key={label} className={panel}>
             <p className={muted}>{label}</p>
-            <p className="mt-2 text-3xl font-black text-[#20d9e8]">{value}</p>
+            <p className="mt-2 text-3xl font-black text-[#087bff]">{value}</p>
           </div>
         ))}
       </div>
@@ -152,43 +152,43 @@ export default function AdminModeration() {
           ["evidence", "Evidence review"],
           ["sensitivities", "Sensitivity review"],
         ] as const).map(([value, label]) => (
-          <button key={value} onClick={() => setTab(value)} className={`${button} ${tab === value ? "bg-[#20d9e8] text-[#071116]" : "border border-[#36505c] text-[#c5d8df]"}`}>
+          <button key={value} onClick={() => setTab(value)} className={`${button} ${tab === value ? "bg-[#087bff] text-[#ffffff]" : "border border-[#d5e2f0] text-[#334e6f]"}`}>
             {label}
           </button>
         ))}
-        <button onClick={() => void load()} disabled={loading} className={`${button} border border-[#20d9e8] text-[#20d9e8]`}>
+        <button onClick={() => void load()} disabled={loading} className={`${button} border border-[#087bff] text-[#087bff]`}>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
-      {message && <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">{message}</p>}
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {message && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
 
       {loading && <p className={muted}>Loading moderation records…</p>}
 
       {!loading && tab === "overview" && (
         <div className={panel}>
-          <h2 className="text-lg font-black text-[#20d9e8]">Moderation overview</h2>
+          <h2 className="text-lg font-black text-[#087bff]">Moderation overview</h2>
           <p className={`mt-2 ${muted}`}>Review player-submitted device evidence and sensitivity configurations. Only approved records are intended for public display.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button onClick={() => setTab("evidence")} className="rounded-xl border border-[#36505c] p-4 text-left hover:border-[#20d9e8]">
+            <button onClick={() => setTab("evidence")} className="rounded-xl border border-[#d5e2f0] p-4 text-left hover:border-[#087bff]">
               <strong>Evidence submissions</strong>
               <p className={`mt-1 ${muted}`}>{data.evidence.length} records loaded</p>
             </button>
-            <button onClick={() => setTab("sensitivities")} className="rounded-xl border border-[#36505c] p-4 text-left hover:border-[#20d9e8]">
+            <button onClick={() => setTab("sensitivities")} className="rounded-xl border border-[#d5e2f0] p-4 text-left hover:border-[#087bff]">
               <strong>Sensitivity configurations</strong>
               <p className={`mt-1 ${muted}`}>{data.sensitivities.length} records loaded</p>
             </button>
           </div>
-          {counts.total === 0 && <p className="mt-5 rounded-xl border border-dashed border-[#36505c] p-4 text-sm text-[#91a7b0]">No records have been submitted yet. The dashboard is connected and will show submissions when they arrive.</p>}
+          {counts.total === 0 && <p className="mt-5 rounded-xl border border-dashed border-[#d5e2f0] p-4 text-sm text-[#718198]">No records have been submitted yet. The dashboard is connected and will show submissions when they arrive.</p>}
         </div>
       )}
 
       {!loading && tab !== "overview" && (
         <div className="space-y-4">
           <div className={panel}>
-            <label className="text-sm font-bold text-[#c5d8df]" htmlFor="status-filter">Show records</label>
-            <select id="status-filter" value={filter} onChange={(event) => setFilter(event.target.value)} className="ml-3 rounded-lg border border-[#36505c] bg-[#081219] px-3 py-2 text-sm text-white">
+            <label className="text-sm font-bold text-[#334e6f]" htmlFor="status-filter">Show records</label>
+            <select id="status-filter" value={filter} onChange={(event) => setFilter(event.target.value)} className="ml-3 rounded-lg border border-[#d5e2f0] bg-[#f5f9ff] px-3 py-2 text-sm text-white">
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
@@ -209,19 +209,19 @@ export default function AdminModeration() {
                 <p className={`mt-1 ${muted}`}>Device slug: {item.device_slug}</p>
                 <p className={`mt-1 ${muted}`}>Submitted: {new Date(item.created_at).toLocaleString()}</p>
                 {sources.map((source) => (
-                  <div key={source.id} className="mt-3 rounded-xl border border-[#263d48] p-3">
+                  <div key={source.id} className="mt-3 rounded-xl border border-[#dce8f5] p-3">
                     <p className="text-sm font-bold">{source.source_name}</p>
-                    <a href={source.source_url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-xs text-[#20d9e8] underline">{source.source_url}</a>
+                    <a href={source.source_url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-xs text-[#087bff] underline">{source.source_url}</a>
                     {source.evidence_notes && <p className={`mt-2 ${muted}`}>{source.evidence_notes}</p>}
                   </div>
                 ))}
                 {item.review_notes && <p className={`mt-3 ${muted}`}>Previous review: {item.review_notes}</p>}
-                <textarea value={notes[key] ?? item.review_notes ?? ""} onChange={(event) => setNotes((old) => ({ ...old, [key]: event.target.value }))} placeholder="Review notes (optional)" rows={2} className="mt-3 w-full rounded-xl border border-[#36505c] bg-[#081219] p-3 text-sm text-white outline-none focus:border-[#20d9e8]" />
+                <textarea value={notes[key] ?? item.review_notes ?? ""} onChange={(event) => setNotes((old) => ({ ...old, [key]: event.target.value }))} placeholder="Review notes (optional)" rows={2} className="mt-3 w-full rounded-xl border border-[#d5e2f0] bg-[#f5f9ff] p-3 text-sm text-white outline-none focus:border-[#087bff]" />
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button disabled={!!busy} onClick={() => void moderate("evidence", item.id, "approved")} className={`${button} bg-emerald-600 text-white`}>Approve</button>
                   <button disabled={!!busy} onClick={() => void moderate("evidence", item.id, "rejected")} className={`${button} bg-red-600 text-white`}>Reject</button>
-                  <button disabled={!!busy} onClick={() => void moderate("evidence", item.id, "pending")} className={`${button} border border-[#36505c] text-[#c5d8df]`}>Set pending</button>
-                  {busy === key && <span className="self-center text-xs text-[#91a7b0]">Saving…</span>}
+                  <button disabled={!!busy} onClick={() => void moderate("evidence", item.id, "pending")} className={`${button} border border-[#d5e2f0] text-[#334e6f]`}>Set pending</button>
+                  {busy === key && <span className="self-center text-xs text-[#718198]">Saving…</span>}
                 </div>
               </article>
             );
@@ -242,20 +242,20 @@ export default function AdminModeration() {
                     ["2X", item.scope_2x], ["4X", item.scope_4x],
                     ["Sniper", item.sniper], ["Free Look", item.free_look],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-lg bg-[#081219] p-2">
-                      <p className="text-[#91a7b0]">{label}</p>
-                      <p className="mt-1 text-lg font-black text-[#20d9e8]">{value}</p>
+                    <div key={label} className="rounded-lg bg-[#f5f9ff] p-2">
+                      <p className="text-[#718198]">{label}</p>
+                      <p className="mt-1 text-lg font-black text-[#087bff]">{value}</p>
                     </div>
                   ))}
                 </div>
                 {item.source_name && <p className={`mt-3 ${muted}`}>Source: {item.source_name}</p>}
-                {item.source_url && <a href={item.source_url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-xs text-[#20d9e8] underline">{item.source_url}</a>}
+                {item.source_url && <a href={item.source_url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-xs text-[#087bff] underline">{item.source_url}</a>}
                 {item.testing_notes && <p className={`mt-2 ${muted}`}>{item.testing_notes}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button disabled={!!busy} onClick={() => void moderate("sensitivity", item.id, "approved")} className={`${button} bg-emerald-600 text-white`}>Approve</button>
                   <button disabled={!!busy} onClick={() => void moderate("sensitivity", item.id, "rejected")} className={`${button} bg-red-600 text-white`}>Reject</button>
-                  <button disabled={!!busy} onClick={() => void moderate("sensitivity", item.id, "pending")} className={`${button} border border-[#36505c] text-[#c5d8df]`}>Set pending</button>
-                  {busy === key && <span className="self-center text-xs text-[#91a7b0]">Saving…</span>}
+                  <button disabled={!!busy} onClick={() => void moderate("sensitivity", item.id, "pending")} className={`${button} border border-[#d5e2f0] text-[#334e6f]`}>Set pending</button>
+                  {busy === key && <span className="self-center text-xs text-[#718198]">Saving…</span>}
                 </div>
               </article>
             );

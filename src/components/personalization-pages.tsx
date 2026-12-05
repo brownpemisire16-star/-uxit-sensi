@@ -70,10 +70,10 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#294b56] bg-[#10252d]/60 p-5">
+    <section className="rounded-2xl border border-[#d5e2f0] bg-[#edf6ff]/60 p-5">
       <h2 className="text-lg font-black">{title}</h2>
       {description && (
-        <p className="mt-1 text-sm leading-6 text-[#91a7b0]">{description}</p>
+        <p className="mt-1 text-sm leading-6 text-[#718198]">{description}</p>
       )}
       <div className="mt-4">{children}</div>
     </section>
@@ -81,15 +81,15 @@ function Panel({
 }
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-[#294b56] bg-[#0b171e] px-3 py-3 text-sm text-white outline-none transition focus:border-[#20d9e8]";
+  "mt-2 w-full rounded-xl border border-[#d5e2f0] bg-[#0b171e] px-3 py-3 text-sm text-white outline-none transition focus:border-[#087bff]";
 
 const labelClass = "block text-xs font-bold text-[#a9bdc5]";
 
 const primaryButton =
-  "rounded-xl bg-[#20d9e8] px-4 py-3 text-xs font-black text-[#061216] transition hover:bg-[#63edf2] disabled:opacity-50";
+  "rounded-xl bg-[#087bff] px-4 py-3 text-xs font-black text-[#ffffff] transition hover:bg-[#0564dc] disabled:opacity-50";
 
 const secondaryButton =
-  "rounded-xl border border-[#35515c] bg-[#142832] px-4 py-3 text-xs font-bold text-white transition hover:border-[#20d9e8]";
+  "rounded-xl border border-[#35515c] bg-[#142832] px-4 py-3 text-xs font-bold text-white transition hover:border-[#087bff]";
 
 export default function PersonalizationPage({
   mode,
@@ -292,7 +292,7 @@ export default function PersonalizationPage({
 
   if (!ready) {
     return (
-      <main className="mx-auto min-h-screen max-w-5xl px-4 py-12 text-[#91a7b0]">
+      <main className="mx-auto min-h-screen max-w-5xl px-4 py-12 text-[#718198]">
         Loading your personal data...
       </main>
     );
@@ -301,13 +301,13 @@ export default function PersonalizationPage({
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-4 py-10 text-white sm:px-6">
       <div className="mb-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#20d9e8]">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#087bff]">
           UXIT SENSI · PERSONALISATION
         </p>
         <h1 className="mt-2 text-3xl font-black">
           {mode === "saved" ? "Saved Configurations" : "Player Profile"}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#91a7b0]">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#718198]">
           {mode === "saved"
             ? "Keep useful sensitivity configurations and return to them whenever you need."
             : "Manage your player identity, gaming information, preferences and personal data."}
@@ -317,7 +317,7 @@ export default function PersonalizationPage({
       {message && (
         <div
           role="status"
-          className="mb-5 rounded-xl border border-[#20d9e8]/30 bg-[#12323a] p-4 text-sm text-[#a8f5f5]"
+          className="mb-5 rounded-xl border border-[#087bff]/30 bg-[#12323a] p-4 text-sm text-[#a8f5f5]"
         >
           {message}
           <button
@@ -343,9 +343,9 @@ export default function PersonalizationPage({
           </div>
 
           {saved.length === 0 ? (
-            <div className="rounded-2xl border border-[#294b56] bg-[#10252d]/50 p-6">
+            <div className="rounded-2xl border border-[#d5e2f0] bg-[#edf6ff]/50 p-6">
               <p className="font-bold">No saved configurations yet.</p>
-              <p className="mt-2 text-sm text-[#91a7b0]">
+              <p className="mt-2 text-sm text-[#718198]">
                 Generate a profile, then choose SAVE CONFIGURATION.
               </p>
             </div>
@@ -354,10 +354,10 @@ export default function PersonalizationPage({
               {saved.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#294b56] bg-[#10252d]/60 p-5"
+                  className="rounded-2xl border border-[#d5e2f0] bg-[#edf6ff]/60 p-5"
                 >
                   <h3 className="text-lg font-black">{item.deviceName}</h3>
-                  <p className="mt-1 text-xs text-[#91a7b0]">
+                  <p className="mt-1 text-xs text-[#718198]">
                     {formatDate(item.createdAt)}
                   </p>
                   <p className="mt-3 text-xs text-[#b2c3ca]">
@@ -367,9 +367,9 @@ export default function PersonalizationPage({
                   {item.settings && (
                     <div className="mt-4 grid grid-cols-3 gap-2">
                       {Object.entries(item.settings).map(([key, value]) => (
-                        <div key={key} className="rounded-lg bg-[#111d25] p-2">
-                          <p className="text-[10px] text-[#91a7b0]">{key}</p>
-                          <p className="text-lg font-black text-[#20d9e8]">
+                        <div key={key} className="rounded-lg bg-[#ffffff] p-2">
+                          <p className="text-[10px] text-[#718198]">{key}</p>
+                          <p className="text-lg font-black text-[#087bff]">
                             {value}
                           </p>
                         </div>
@@ -396,12 +396,12 @@ export default function PersonalizationPage({
           >
             <form onSubmit={saveProfile} className="space-y-5">
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-[#20d9e8]/40 bg-[#12323a] text-4xl">
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-[#087bff]/40 bg-[#12323a] text-4xl">
                   {profile.avatar}
                 </div>
                 <div>
                   <p className="font-black">{profile.displayName}</p>
-                  <p className="mt-1 text-xs text-[#91a7b0]">
+                  <p className="mt-1 text-xs text-[#718198]">
                     Your player identity on this device
                   </p>
                 </div>
@@ -419,8 +419,8 @@ export default function PersonalizationPage({
                       aria-pressed={profile.avatar === avatar}
                       className={`flex h-12 w-12 items-center justify-center rounded-xl border text-2xl ${
                         profile.avatar === avatar
-                          ? "border-[#20d9e8] bg-[#17414a]"
-                          : "border-[#294b56] bg-[#0b171e]"
+                          ? "border-[#087bff] bg-[#17414a]"
+                          : "border-[#d5e2f0] bg-[#0b171e]"
                       }`}
                     >
                       {avatar}
@@ -543,7 +543,7 @@ export default function PersonalizationPage({
                 preferences[key] !== null &&
                 preferences[key] !== undefined
             ).length === 0 ? (
-              <p className="text-sm text-[#91a7b0]">
+              <p className="text-sm text-[#718198]">
                 Your preferences will appear here after you use the generator.
               </p>
             ) : (
@@ -557,8 +557,8 @@ export default function PersonalizationPage({
                       value !== undefined
                   )
                   .map(([key, value]) => (
-                    <div key={key} className="rounded-xl bg-[#111d25] p-3">
-                      <p className="text-xs capitalize text-[#91a7b0]">
+                    <div key={key} className="rounded-xl bg-[#ffffff] p-3">
+                      <p className="text-xs capitalize text-[#718198]">
                         {key.replace(/([A-Z])/g, " $1")}
                       </p>
                       <p className="mt-1 break-words text-sm font-bold">
@@ -591,7 +591,7 @@ export default function PersonalizationPage({
             )}
 
             {history.length === 0 ? (
-              <p className="text-sm text-[#91a7b0]">
+              <p className="text-sm text-[#718198]">
                 Your generated configurations will appear here automatically.
               </p>
             ) : (
@@ -599,16 +599,16 @@ export default function PersonalizationPage({
                 {history.map((item) => (
                   <article
                     key={item.id}
-                    className="rounded-xl border border-[#294b56] bg-[#0b171e] p-4"
+                    className="rounded-xl border border-[#d5e2f0] bg-[#0b171e] p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <h3 className="font-bold">{item.deviceName}</h3>
-                        <p className="mt-1 text-xs text-[#91a7b0]">
+                        <p className="mt-1 text-xs text-[#718198]">
                           {formatDate(item.createdAt)}
                         </p>
                       </div>
-                      <span className="rounded-full bg-[#173943] px-3 py-1 text-[10px] font-bold text-[#20d9e8]">
+                      <span className="rounded-full bg-[#173943] px-3 py-1 text-[10px] font-bold text-[#087bff]">
                         {item.origin === "database"
                           ? "DATABASE PROFILE"
                           : "EXPERIMENTAL"}
@@ -656,7 +656,7 @@ export default function PersonalizationPage({
                 onChange={importBackup}
               />
             </div>
-            <p className="mt-3 text-xs leading-5 text-[#91a7b0]">
+            <p className="mt-3 text-xs leading-5 text-[#718198]">
               Your backup includes your player profile, generator preferences,
               saved configurations and generation history. Keep the backup file
               somewhere safe.
@@ -683,7 +683,7 @@ export default function PersonalizationPage({
                 CLEAR ALL PERSONAL DATA
               </button>
             </div>
-            <p className="mt-3 text-xs leading-5 text-[#91a7b0]">
+            <p className="mt-3 text-xs leading-5 text-[#718198]">
               Resetting your player profile keeps saved configurations and
               history. Clearing all personal data removes your profile,
               preferences, saved configurations and history.
@@ -692,7 +692,7 @@ export default function PersonalizationPage({
         </div>
       )}
 
-      <p className="mt-8 rounded-xl border border-[#294b56] bg-[#111d25] p-4 text-xs leading-5 text-[#91a7b0]">
+      <p className="mt-8 rounded-xl border border-[#d5e2f0] bg-[#ffffff] p-4 text-xs leading-5 text-[#718198]">
         Your data is stored locally in this browser on this device. It is not
         synced to an account or another device. Export a backup before changing
         devices or clearing browser data. Never include passwords or other

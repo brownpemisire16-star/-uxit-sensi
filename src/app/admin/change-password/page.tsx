@@ -42,11 +42,11 @@ export default function ChangeAdminPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080d12] px-4 py-12 text-[#edf7fa]">
-      <section className="mx-auto mt-10 max-w-md rounded-3xl border border-[#263d48] bg-[#111d25] p-7">
-        <p className="text-xs font-black uppercase tracking-[.2em] text-[#20d9e8]">UXIT SENSI · Admin security</p>
+    <main className="min-h-screen bg-[#f7faff] px-4 py-12 text-[#10213a]">
+      <section className="mx-auto mt-10 max-w-md rounded-3xl border border-[#dce8f5] bg-white shadow-sm p-7">
+        <p className="text-xs font-black uppercase tracking-[.2em] text-[#087bff]">UXIT SENSI · Admin security</p>
         <h1 className="mt-3 text-2xl font-black">Change password</h1>
-        <p className="mt-3 text-sm leading-6 text-[#91a7b0]">Enter a new password and confirm it. Your signed-in administrator session is required. No Gmail verification.</p>
+        <p className="mt-3 text-sm leading-6 text-[#718198]">Enter a new password and confirm it. Your signed-in administrator session is required. No Gmail verification.</p>
         <form onSubmit={changePassword} className="mt-6 space-y-4">
           <input
             type="password"
@@ -56,7 +56,7 @@ export default function ChangeAdminPasswordPage() {
             value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="New password (10+ characters)"
-            className="w-full rounded-xl border border-[#35515d] bg-[#08131a] p-3 text-white"
+            className="w-full rounded-xl border border-[#d5e2f0] bg-white p-3 text-[#10213a]"
           />
           <input
             type="password"
@@ -66,15 +66,15 @@ export default function ChangeAdminPasswordPage() {
             value={confirm}
             onChange={e => setConfirm(e.target.value)}
             placeholder="Confirm new password"
-            className="w-full rounded-xl border border-[#35515d] bg-[#08131a] p-3 text-white"
+            className="w-full rounded-xl border border-[#d5e2f0] bg-white p-3 text-[#10213a]"
           />
-          {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-          {message && <p role="status" className="text-sm text-emerald-300">{message}</p>}
-          <button disabled={loading} className="w-full rounded-xl bg-[#20d9e8] p-3 font-black text-[#061216] disabled:opacity-50">
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {message && <p role="status" className="text-sm text-emerald-700">{message}</p>}
+          <button disabled={loading} className="w-full rounded-xl bg-[#087bff] p-3 font-black text-white hover:bg-[#0564dc] disabled:opacity-50">
             {loading ? "Updating..." : "Change password"}
           </button>
         </form>
-        <Link href="/admin" className="mt-5 inline-block text-sm text-[#20d9e8]">Back to dashboard</Link>
+        <Link href="/admin" className="mt-5 inline-block text-sm text-[#087bff]">Back to dashboard</Link>
       </section>
     </main>
   );

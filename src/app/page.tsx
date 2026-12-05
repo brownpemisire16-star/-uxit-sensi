@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DEFAULT_PLATFORM_SETTINGS, type PlatformSettings } from "@/lib/site-settings";
 
 type PhoneResult = {
   slug: string;
@@ -12,6 +13,21 @@ export default function Home() {
   const [devices, setDevices] = useState<PhoneResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(DEFAULT_PLATFORM_SETTINGS);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((result) => {
+        if (active && result.settings) {
+          setPlatformSettings(result.settings);
+          if (result.settings.site?.siteTitle) document.title = `${result.settings.site.siteTitle} | Free Fire Sensitivity Generator`;
+        }
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const query = search.trim();
@@ -67,46 +83,41 @@ export default function Home() {
 
         <nav className="nav-links" aria-label="Main navigation">
           <a href="/">Home</a>
-          <a href="/generator">Generator</a>
-          <a href="/devices">Devices</a>
-          <a href="/research">Research</a>
-          <a href="/tools">Gaming Tools</a>
-          <a href="/community">Community</a>
-          <a href="/saved">Saved Profiles</a>
-          <a href="/profile">My Profile</a>
+          {platformSettings.features.generator && <a href="/generator">Generator</a>}
+          {platformSettings.features.devices && <a href="/devices">Devices</a>}
+          {platformSettings.features.research && <a href="/research">Research</a>}
+          {platformSettings.features.tools && <a href="/tools">Gaming Tools</a>}
+          {platformSettings.features.community && <a href="/community">Community</a>}
+          {platformSettings.customFeatures.filter((feature) => feature.enabled).map((feature) => <a key={feature.id} href={feature.href}>{feature.title}</a>)}
+          <a href="/pricing">Pricing</a>
+          {platformSettings.features.savedProfiles && <a href="/saved">Saved Profiles</a>}
+          {platformSettings.features.profile && <a href="/profile">My Profile</a>}
           <a href="/help">Help</a>
-          <a href="/admin">Admin</a>
         </nav>
 
-        <a href="#generator" className="nav-button">Get Started <span>↗</span></a>
+        <a href={platformSettings.features.generator ? "#generator" : "/devices"} className="nav-button">{platformSettings.features.generator ? "Get Started" : "Browse Devices"} <span>↗</span></a>
       </header>
 
       <section className="hero">
         <div className="hero-content">
           <div className="announcement">
-            <span className="live-dot" /> THE SMARTER WAY TO FIND YOUR SENSI
+            <span className="live-dot" /> {platformSettings.site.announcement}
           </div>
 
-          <h1>
-            Find Your Perfect
-            <span> Sensitivity.</span>
-          </h1>
+          <h1><span>{platformSettings.site.heroTitle}</span></h1>
 
           <p className="hero-description">
-            Discover personalised Free Fire sensitivity recommendations
-            built around your phone and the way you play.
+            {platformSettings.site.heroDescription}
           </p>
 
           <div className="hero-actions">
-            <a href="#generator" className="primary-button">
-              Generate My Sensi <span>→</span>
-            </a>
+            {platformSettings.features.generator && <a href="#generator" className="primary-button">Generate My Sensi <span>→</span></a>}
             <a href="#how" className="secondary-button">Explore Platform</a>
           </div>
 
           <div className="hero-trust">
             <span>✓ Android & iPhone</span>
-            <span>✓ Free to use</span>
+            <span>✓ No player account required</span>
             <span>✓ Evidence-based recommendations</span>
           </div>
         </div>
@@ -152,7 +163,7 @@ export default function Home() {
         <div><strong>04</strong><span>Test and improve</span></div>
       </section>
 
-      <section className="generator-section" id="generator">
+      {platformSettings.features.generator && <section className="generator-section" id="generator">
         <div className="section-heading">
           <span className="eyebrow">START HERE</span>
           <h2>Find your <span>device.</span></h2>
@@ -216,7 +227,7 @@ export default function Home() {
           )}
         </div>
 
-      </section>
+      </section>}
 
       <section className="features-section" id="how">
         <div className="section-heading">
@@ -226,26 +237,34 @@ export default function Home() {
         </div>
 
         <div className="feature-grid">
-          <article className="feature-card">
+          {platformSettings.features.devices && <article className="feature-card">
             <div className="feature-icon">⌕</div>
             <h3>Device Intelligence</h3>
             <p>Find recommendations based on your phone model and its specifications.</p>
-          </article>
-          <article className="feature-card">
+          </article>}
+          {platformSettings.features.generator && <article className="feature-card">
             <div className="feature-icon">⚡</div>
             <h3>Smart Generator</h3>
             <p>Explore personalised sensitivity starting points for your gameplay style.</p>
-          </article>
-          <article className="feature-card">
+          </article>}
+          {platformSettings.features.research && <article className="feature-card">
             <div className="feature-icon">◈</div>
             <h3>Community Research</h3>
             <p>Explore player-submitted settings, sources and available testing evidence.</p>
-          </article>
-          <article className="feature-card">
+          </article>}
+          {platformSettings.features.tools && <article className="feature-card">
             <div className="feature-icon">◎</div>
             <h3>Gaming Tools</h3>
             <p>Discover HUD guidance, DPI information and profile comparisons.</p>
-          </article>
+          </article>}
+          {platformSettings.customFeatures.filter((feature) => feature.enabled).map((feature) => (
+            <a className="feature-card" href={feature.href} key={feature.id}>
+              <div className="feature-icon">✦</div>
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+              {feature.price > 0 && <small>{platformSettings.pricing.currency} {feature.price.toLocaleString()}</small>}
+            </a>
+          ))}
         </div>
       </section>
 
@@ -253,7 +272,7 @@ export default function Home() {
         <span className="eyebrow">YOUR NEXT LEVEL STARTS HERE</span>
         <h2>Ready to find your <span>settings?</span></h2>
         <p>Your device. Your playstyle. Your recommendations.</p>
-        <a href="#generator" className="primary-button">Explore UXIT SENSI →</a>
+        <a href={platformSettings.features.generator ? "#generator" : "/devices"} className="primary-button">Explore UXIT SENSI →</a>
       </section>
 
       <footer className="footer">
@@ -261,8 +280,13 @@ export default function Home() {
           <span className="brand-icon">U</span>
           <span>UXIT <b>SENSI</b></span>
         </a>
-        <p>Built for Free Fire players. Made to help you find your settings.</p>
-        <span className="copyright">© 2026 UXIT SENSI. All rights reserved.</span>
+        <p>{platformSettings.site.footerText}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <a href="/pricing">Pricing</a>
+          <a href="/terms">Terms</a>
+          <a href="/privacy">Privacy</a>
+          <span className="copyright">© 2026 UXIT SENSI. All rights reserved.</span>
+        </div>
       </footer>
     </main>
   );

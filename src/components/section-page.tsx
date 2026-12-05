@@ -38,10 +38,10 @@ export default function SectionPage({
   note: string;
 }) {
   return (
-    <main className="min-h-screen bg-[#080d12] text-[#edf7fa]">
-      <section className="border-b border-[#203640] bg-[radial-gradient(ellipse_at_80%_20%,#12313b_0%,#0b1219_55%,#080d12_100%)]">
+    <main className="min-h-screen bg-[#f7faff] text-[#10213a]">
+      <section className="border-b border-[#203640] bg-[radial-gradient(ellipse_at_80%_20%,#eaf4ff_0%,#ffffff_55%,#f7faff_100%)]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#20d9e8]">
+          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#087bff]">
             {eyebrow}
           </p>
 
@@ -49,13 +49,13 @@ export default function SectionPage({
             {title}
           </h1>
 
-          <p className="mt-4 max-w-2xl text-base leading-7 text-[#91a7b0] sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-[#718198] sm:text-lg">
             {description}
           </p>
 
           <Link
             href={primaryHref}
-            className="mt-7 inline-flex rounded-xl bg-[#20d9e8] px-5 py-3 text-sm font-black text-[#061216] transition hover:bg-[#63edf2]"
+            className="mt-7 inline-flex rounded-xl bg-[#087bff] px-5 py-3 text-sm font-black text-[#ffffff] transition hover:bg-[#0564dc]"
           >
             {primaryLabel} →
           </Link>
@@ -63,7 +63,7 @@ export default function SectionPage({
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-        <p className="text-xs font-bold uppercase tracking-widest text-[#20d9e8]">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#087bff]">
           Explore this section
         </p>
 
@@ -79,17 +79,17 @@ export default function SectionPage({
                   <h3 className="text-lg font-bold">{card.title}</h3>
 
                   {card.tag && (
-                    <span className="shrink-0 rounded-full border border-[#24505a] bg-[#15343c] px-2.5 py-1 text-[10px] font-bold text-[#20d9e8]">
+                    <span className="shrink-0 rounded-full border border-[#cfe3fa] bg-[#eaf4ff] px-2.5 py-1 text-[10px] font-bold text-[#087bff]">
                       {card.tag}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-3 flex-1 text-sm leading-6 text-[#91a7b0]">
+                <p className="mt-3 flex-1 text-sm leading-6 text-[#718198]">
                   {card.description}
                 </p>
 
-                <span className="mt-5 inline-flex text-sm font-bold text-[#20d9e8]">
+                <span className="mt-5 inline-flex text-sm font-bold text-[#087bff]">
                   {card.href ? "Open feature →" : "Not active yet"}
                 </span>
               </>
@@ -99,14 +99,14 @@ export default function SectionPage({
               <Link
                 key={card.title}
                 href={card.href}
-                className="flex min-h-48 flex-col rounded-2xl border border-[#263d48] bg-[#111d25] p-5 shadow-lg shadow-black/10 transition hover:-translate-y-1 hover:border-[#20d9e8]/60 hover:bg-[#142630]"
+                className="flex min-h-48 flex-col rounded-2xl border border-[#dce8f5] bg-[#ffffff] p-5 shadow-lg shadow-black/10 transition hover:-translate-y-1 hover:border-[#087bff]/60 hover:bg-[#f5f9fe]"
               >
                 {content}
               </Link>
             ) : (
               <article
                 key={card.title}
-                className="flex min-h-48 flex-col rounded-2xl border border-[#263d48] bg-[#111d25] p-5 shadow-lg shadow-black/10"
+                className="flex min-h-48 flex-col rounded-2xl border border-[#dce8f5] bg-[#ffffff] p-5 shadow-lg shadow-black/10"
               >
                 {content}
               </article>
@@ -114,17 +114,17 @@ export default function SectionPage({
           })}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-[#24505a] bg-[#10252d] p-5 text-sm leading-6 text-[#c4e5e9]">
-          <strong className="text-[#20d9e8]">Development status:</strong>{" "}
+        <div className="mt-8 rounded-2xl border border-[#cfe3fa] bg-[#edf6ff] p-5 text-sm leading-6 text-[#334e6f]">
+          <strong className="text-[#087bff]">Development status:</strong>{" "}
           {note}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-[#263d48] bg-[#111d25] p-5">
+        <div className="mt-8 rounded-2xl border border-[#dce8f5] bg-[#ffffff] p-5">
           <h2 className="text-lg font-extrabold">
             Continue exploring UXIT SENSI
           </h2>
 
-          <p className="mt-2 text-sm text-[#91a7b0]">
+          <p className="mt-2 text-sm text-[#718198]">
             Move between the different sections of the platform.
           </p>
 
@@ -133,7 +133,7 @@ export default function SectionPage({
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg border border-[#294752] px-3 py-2 text-xs font-bold text-[#20d9e8] transition hover:bg-[#15343c]"
+                className="rounded-lg border border-[#d5e2f0] px-3 py-2 text-xs font-bold text-[#087bff] transition hover:bg-[#eaf4ff]"
               >
                 {link.label}
               </Link>
@@ -142,19 +142,19 @@ export default function SectionPage({
         </div>
       </section>
 
-      <footer className="border-t border-[#203640] bg-[#0b1219] px-4 py-7">
+      <footer className="border-t border-[#203640] bg-[#ffffff] px-4 py-7">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div>
-            <Link href="/" className="font-black text-[#edf7fa]">
-              UXIT <span className="text-[#20d9e8]">SENSI</span>
+            <Link href="/" className="font-black text-[#10213a]">
+              UXIT <span className="text-[#087bff]">SENSI</span>
             </Link>
 
-            <p className="mt-1 text-xs text-[#8299a4]">
+            <p className="mt-1 text-xs text-[#8191a5]">
               Free Fire sensitivity recommendations for Android and iPhone.
             </p>
           </div>
 
-          <Link href="/help" className="text-xs font-bold text-[#20d9e8]">
+          <Link href="/help" className="text-xs font-bold text-[#087bff]">
             Help and support →
           </Link>
         </div>
