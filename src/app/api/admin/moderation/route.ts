@@ -45,7 +45,19 @@ export async function GET() {
 
   if (evidenceResult.error || sensitivityResult.error) {
     return NextResponse.json({
-      error: "Could not load moderation records. Check the database tables and service-role permissions.",
+      error: "Moderation database query failed.",
+      evidence: evidenceResult.error ? {
+        message: evidenceResult.error.message,
+        code: evidenceResult.error.code,
+        details: evidenceResult.error.details,
+        hint: evidenceResult.error.hint,
+      } : null,
+      sensitivities: sensitivityResult.error ? {
+        message: sensitivityResult.error.message,
+        code: sensitivityResult.error.code,
+        details: sensitivityResult.error.details,
+        hint: sensitivityResult.error.hint,
+      } : null,
     }, { status: 500 });
   }
 
