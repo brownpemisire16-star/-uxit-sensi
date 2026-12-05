@@ -81,15 +81,92 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   customFeatures: [],
 };
 
-export function mergePlatformSettings(rows: Array<{ key: string; value: unknown }> | null | undefined): PlatformSettings {
-  const result: PlatformSettings = structuredClone(DEFAULT_PLATFORM_SETTINGS);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function safeText(value: unknown, fallback: string, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : fallback;
+}
+
+function safeNumber(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.min(value, 1_000_000_000))
+    : fallback;
+}
+
+function safeBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+export function mergePlatformSettings(
+  rows: Array<{ key: string; value: unknown }> | null | undefined
+): PlatformSettings {
+  const result = structuredClone(DEFAULT_PLATFORM_SETTINGS);
+
   for (const row of rows ?? []) {
-    if (!row || typeof row.key !== "string" || !row.value || typeof row.value !== "object") continue;
-    if (row.key === "site") result.site = { ...result.site, ...(row.value as Partial<PlatformSettings["site"]>) };
-    if (row.key === "pricing") result.pricing = { ...result.pricing, ...(row.value as Partial<PlatformSettings["pricing"]>) };
-    if (row.key === "features") result.features = { ...result.features, ...(row.value as Partial<PlatformSettings["features"]>) };
-    if (row.key === "legal") result.legal = { ...result.legal, ...(row.value as Partial<PlatformSettings["legal"]>) };
-    if (row.key === "customFeatures" && Array.isArray(row.value)) result.customFeatures = row.value as CustomFeature[];
+    if (!row || typeof row.key !== "string") continue;
+
+    if (row.key === "customFeatures" && Array.isArray(row.value)) {
+      result.customFeatures = row.value.slice(0, 30).flatMap((item, index) => {
+        if (!isRecord(item)) return [];
+        const title = safeText(item.title, "", 60);
+        const description = safeText(item.description, "", 240);
+        if (!title || !description) return [];
+        const href = safeText(item.href, "/", 160);
+        return [{
+          id: safeText(item.id, `custom-${index + 1}`, 48),
+          title,
+          description,
+          href: href.startsWith("/") && !href.startsWith("//") ? href : "/",
+          enabled: safeBoolean(item.enabled, true),
+          price: safeNumber(item.price, 0),
+        }];
+      });
+      continue;
+    }
+
+    if (!isRecord(row.value)) continue;
+    const value = row.value;
+
+    if (row.key === "site") {
+      result.site = {
+        siteTitle: safeText(value.siteTitle, result.site.siteTitle, 80),
+        announcement: safeText(value.announcement, result.site.announcement, 160),
+        heroTitle: safeText(value.heroTitle, result.site.heroTitle, 160),
+        heroDescription: safeText(value.heroDescription, result.site.heroDescription, 500),
+        footerText: safeText(value.footerText, result.site.footerText, 240),
+      };
+    }
+
+    if (row.key === "pricing") {
+      const currency = safeText(value.currency, result.pricing.currency, 8).toUpperCase();
+      result.pricing = {
+        currency: /^[A-Z]{3,8}$/.test(currency) ? currency : result.pricing.currency,
+        sensitivityPrice: safeNumber(value.sensitivityPrice, result.pricing.sensitivityPrice),
+        premiumPrice: safeNumber(value.premiumPrice, result.pricing.premiumPrice),
+        accessCodePrice: safeNumber(value.accessCodePrice, result.pricing.accessCodePrice),
+        paymentsEnabled: safeBoolean(value.paymentsEnabled, result.pricing.paymentsEnabled),
+        paymentBank: safeText(value.paymentBank, result.pricing.paymentBank, 60),
+        paymentAccountName: safeText(value.paymentAccountName, result.pricing.paymentAccountName, 100),
+        paymentAccountNumber: safeText(value.paymentAccountNumber, result.pricing.paymentAccountNumber, 20),
+      };
+    }
+
+    if (row.key === "features") {
+      for (const key of Object.keys(result.features) as Array<keyof PlatformSettings["features"]>) {
+        result.features[key] = safeBoolean(value[key], result.features[key]);
+      }
+    }
+
+    if (row.key === "legal") {
+      result.legal = {
+        terms: safeText(value.terms, result.legal.terms, 15000),
+        privacy: safeText(value.privacy, result.legal.privacy, 15000),
+      };
+    }
   }
+
   return result;
 }

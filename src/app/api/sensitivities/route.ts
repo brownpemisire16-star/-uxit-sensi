@@ -5,7 +5,13 @@ export async function GET(request: Request) {
   try {
     const supabase = await createClient();
     const { searchParams } = new URL(request.url);
-    const device = searchParams.get("device")?.trim();
+    const rawDevice = searchParams.get("device")?.trim() ?? "";
+
+    if (rawDevice.length > 100) {
+      return NextResponse.json({ error: "Device search is too long." }, { status: 400 });
+    }
+
+    const device = rawDevice.replace(/[\\%_]/g, "");
 
     let query = supabase
       .from("sensitivity_configs")
@@ -15,6 +21,10 @@ export async function GET(request: Request) {
       .eq("status", "approved")
       .order("created_at", { ascending: false })
       .limit(50);
+
+    if (rawDevice && !device) {
+      return NextResponse.json({ error: "Invalid device search." }, { status: 400 });
+    }
 
     if (device) {
       query = query.ilike("device_name", `%${device}%`);

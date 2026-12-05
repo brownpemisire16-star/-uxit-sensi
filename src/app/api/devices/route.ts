@@ -8,9 +8,11 @@ import {
 
 let cachedPhones: DeviceIndexRecord[] | null = null;
 let cachedTotal = 0;
+let cachedPhonesAt = 0;
+const DEVICE_CACHE_TTL = 24 * 60 * 60 * 1000;
 
 async function getPhones() {
-  if (cachedPhones) {
+  if (cachedPhones && Date.now() - cachedPhonesAt < DEVICE_CACHE_TTL) {
     return { phones: cachedPhones, total: cachedTotal };
   }
 
@@ -32,6 +34,7 @@ async function getPhones() {
   const phones = data.results.filter(isValidDeviceRecord);
 
   cachedPhones = phones;
+  cachedPhonesAt = Date.now();
   cachedTotal =
     typeof data.count === "number" ? data.count : phones.length;
 
@@ -41,6 +44,10 @@ async function getPhones() {
 export async function GET(request: NextRequest) {
   const query =
     request.nextUrl.searchParams.get("q")?.trim().toLowerCase() || "";
+
+  if (query.length > 100) {
+    return NextResponse.json({ error: "Device search is too long." }, { status: 400 });
+  }
 
   if (!query || query.length < 2) {
     return NextResponse.json({

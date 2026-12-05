@@ -80,6 +80,13 @@ export async function GET() {
     auth.db.from("admin_activity_log").select("id,action,created_at").order("created_at", { ascending: false }).limit(10),
   ]);
 
+  if (evidence.error || sensitivities.error || activity.error) {
+    return NextResponse.json(
+      { error: "Could not load all control-centre statistics." },
+      { status: 503 }
+    );
+  }
+
   return NextResponse.json({
     settings: mergePlatformSettings(data),
     activity: activity.data ?? [],
@@ -122,17 +129,11 @@ export async function PUT(request: Request) {
         details: { sections: [...KEYS] },
       });
 
-    if (activityError) {
-      return NextResponse.json(
-        {
-          error: "Settings were saved, but the activity log could not be updated.",
-          saved: true,
-        },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({ success: true, settings });
+    return NextResponse.json({
+      success: true,
+      settings,
+      activityLogged: !activityError,
+    });
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }

@@ -2,10 +2,21 @@ import { NextResponse } from "next/server";
 import { getAdminService } from "@/lib/supabase/admin-service";
 import { generateApprovedResult, type GenerationInput } from "@/lib/generation-engine";
 
+function isPaymentReviewStatus(value: unknown): value is "approved" | "rejected" {
+  return value === "approved" || value === "rejected";
+}
+
+function adminErrorResponse(error: string | undefined) {
+  return NextResponse.json(
+    { error },
+    { status: error === "Not authorised." ? 401 : 503 }
+  );
+}
+
 export async function GET() {
   const admin = await getAdminService();
   if ("error" in admin) {
-    return NextResponse.json({ error: admin.error }, { status: 401 });
+    return adminErrorResponse(admin.error);
   }
 
   const { data, error } = await admin.db
@@ -47,7 +58,7 @@ export async function GET() {
 export async function PATCH(request: Request) {
   const admin = await getAdminService();
   if ("error" in admin) {
-    return NextResponse.json({ error: admin.error }, { status: 401 });
+    return adminErrorResponse(admin.error);
   }
 
   try {
@@ -57,7 +68,7 @@ export async function PATCH(request: Request) {
     const rawNote = body.note ?? body.reviewNote;
     const note = typeof rawNote === "string" ? rawNote.trim().slice(0, 500) : "";
 
-    if (!id || !["approved", "rejected"].includes(status)) {
+    if (!id || !isPaymentReviewStatus(status)) {
       return NextResponse.json({ error: "Invalid payment review request." }, { status: 400 });
     }
 
@@ -96,13 +107,17 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Payment was already reviewed. Refresh the queue." }, { status: 409 });
     }
 
-    await admin.db.from("admin_activity_log").insert({
+    const { error: activityError } = await admin.db.from("admin_activity_log").insert({
       actor_id: admin.user.id,
       action: `generation_payment_${status}`,
       details: { payment_id: id, device_name: payment.configuration?.deviceName ?? "" },
     });
 
-    return NextResponse.json({ success: true, status });
+    return NextResponse.json({
+      success: true,
+      status,
+      activityLogged: !activityError,
+    });
   } catch {
     return NextResponse.json({ error: "Payment review failed. Check the payment record and try again." }, { status: 500 });
   }
