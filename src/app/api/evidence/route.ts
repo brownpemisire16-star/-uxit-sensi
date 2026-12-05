@@ -1,3 +1,4 @@
+import { rejectCrossOriginMutation } from "@/lib/security";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -49,6 +50,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
   try {
     const body = await request.json();
 

@@ -1,3 +1,4 @@
+import { rejectCrossOriginMutation } from "@/lib/security";
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
@@ -23,6 +24,8 @@ const fields = [
 ] as const;
 
 export async function POST(request: Request) {
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
   try {
     const body = await request.json();
     const input = body?.configuration ?? body;

@@ -1,3 +1,4 @@
+import { rejectCrossOriginMutation } from "@/lib/security";
 import { NextResponse } from "next/server";
 import { getAdminService } from "@/lib/supabase/admin-service";
 
@@ -94,6 +95,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
   const result = await getAdminService();
   if ("error" in result) return authError(result.error);
 

@@ -1,3 +1,4 @@
+import { rejectCrossOriginMutation } from "@/lib/security";
 import { NextResponse } from "next/server";
 import { getAdminService } from "@/lib/supabase/admin-service";
 import { mergePlatformSettings, type PlatformSettings } from "@/lib/site-settings";
@@ -101,6 +102,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
   const auth = await getAdminService();
   if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.error === "Not authorised." ? 401 : 503 });
 

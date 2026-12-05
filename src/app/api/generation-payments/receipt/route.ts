@@ -1,3 +1,4 @@
+import { rejectCrossOriginMutation } from "@/lib/security";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
@@ -12,6 +13,8 @@ function serviceClient() {
 }
 
 export async function POST(request: Request) {
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
   let uploadedPath: string | null = null;
 
   try {

@@ -1,3 +1,4 @@
+import { rejectCrossOriginMutation } from "@/lib/security";
 import { NextResponse } from "next/server";
 import { getAdminService } from "@/lib/supabase/admin-service";
 import { generateApprovedResult, type GenerationInput } from "@/lib/generation-engine";
@@ -56,6 +57,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const originError = rejectCrossOriginMutation(request);
+  if (originError) return originError;
   const admin = await getAdminService();
   if ("error" in admin) {
     return adminErrorResponse(admin.error);
