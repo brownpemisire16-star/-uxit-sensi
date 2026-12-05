@@ -55,8 +55,6 @@ export function PricingPage() {
   };
   const prices = [
     { title: "Sensitivity configuration", value: settings.pricing.sensitivityPrice, note: "Price set by the platform administrator" },
-    { title: "Premium access", value: settings.pricing.premiumPrice, note: "Premium service price setting" },
-    { title: "Access code", value: settings.pricing.accessCodePrice, note: "Access-code price setting" },
   ];
   return (
     <main className="min-h-screen bg-[#f7faff] text-[#10213a]">
@@ -64,7 +62,7 @@ export function PricingPage() {
         <p className="text-xs font-black uppercase tracking-[.2em] text-[#087bff]">UXIT SENSI · Pricing</p>
         <h1 className="mt-2 text-3xl font-black sm:text-4xl">Platform pricing</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#718198]">Prices shown here are the current values configured by the platform administrator.</p>
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
+        <div className="mt-7 grid gap-4 md:grid-cols-1">
           {prices.map((item) => (
             <article key={item.title} className="rounded-2xl border border-[#dce8f5] bg-white p-5 shadow-sm">
               <h2 className="font-black text-[#243b59]">{item.title}</h2>

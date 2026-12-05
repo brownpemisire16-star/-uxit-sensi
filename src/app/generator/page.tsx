@@ -1218,7 +1218,7 @@ function copySettings() {
             type="button"
             onClick={generateSensi}
             disabled={!deviceName || loadingDevice || generating}
-            className="w-full rounded-2xl bg-[#087bff] px-5 py-4 text-sm font-black tracking-wider text-[#ffffff] transition hover:bg-[#08aebe] disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-[#087bff] px-5 py-4 text-sm font-black tracking-wider text-[#ffffff] transition hover:bg-[#0564dc] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {generating ? "GENERATING..." : settings ? "GENERATE AGAIN" : "GENERATE SENSI"}
           </button>
@@ -1307,7 +1307,7 @@ function copySettings() {
             <button
               type="button"
               onClick={saveConfiguration}
-              className="mt-3 w-full rounded-xl bg-[#087bff] px-4 py-3 text-sm font-black text-[#ffffff] hover:bg-[#08aebe]"
+              className="mt-3 w-full rounded-xl bg-[#087bff] px-4 py-3 text-sm font-black text-[#ffffff] hover:bg-[#0564dc]"
             >
               SAVE CONFIGURATION
             </button>
