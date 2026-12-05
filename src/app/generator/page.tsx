@@ -1,5 +1,7 @@
 "use client";
 
+import GenerationPaymentPanel, { type GenerationPaymentRequest } from "@/components/generation-payment-panel";
+
 import { useEffect, useMemo, useState } from "react";
 
 type PhoneResult = {
@@ -157,6 +159,7 @@ export default function GeneratorPage() {
   const [settingsOrigin, setSettingsOrigin] = useState<"database" | "experimental" | null>(null);
   const [profileType, setProfileType] = useState<"tested" | "experimental" | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [paymentRequest, setPaymentRequest] = useState<GenerationPaymentRequest | null>(null);
   const [generationError, setGenerationError] = useState("");
   const [generationNote, setGenerationNote] = useState("");
 
@@ -446,176 +449,97 @@ export default function GeneratorPage() {
     setSettings(null);
     setSettingsOrigin(null);
     setProfileType(null);
+    setPaymentRequest(null);
 
     try {
-      let matchedProfile: {
-        device_name?: string;
-        ram_gb?: number | null;
-        refresh_rate_hz?: number | null;
-        general?: number;
-        red_dot?: number;
-        scope_2x?: number;
-        scope_4x?: number;
-        sniper?: number;
-        free_look?: number;
-        config_type?: string;
-        source_name?: string | null;
-      } | null = null;
+      const configuration = {
+        deviceName: currentDeviceName,
+        ram,
+        storage,
+        refreshRate,
+        fireButtonSize,
+        fingers,
+        gyro,
+        style,
+        aim,
+        cursorSpeed,
+        touchAccommodations,
+        switchControlLoops,
+        scanningMode,
+        fps,
+        graphics,
+        highResolution,
+        shadow,
+        system: isAppleDevice ? "iOS" : "Android",
+      };
 
-      try {
-        const response = await fetch(
-          `/api/sensitivities?device=${encodeURIComponent(currentDeviceName)}`,
-          { cache: "no-store" }
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          const configurations = Array.isArray(data.configurations)
-            ? data.configurations
-            : [];
-
-          const ramNumber = Number.parseInt(ram, 10);
-          const refreshNumber = Number.parseInt(refreshRate, 10);
-
-          const candidates = configurations.filter(
-            (item: {
-              device_name?: string;
-              ram_gb?: number | null;
-              refresh_rate_hz?: number | null;
-            }) =>
-              item.device_name?.trim().toLowerCase() ===
-                currentDeviceName.toLowerCase() &&
-              (item.ram_gb == null ||
-                (Number.isFinite(ramNumber) && item.ram_gb === ramNumber)) &&
-              (item.refresh_rate_hz == null ||
-                (Number.isFinite(refreshNumber) && item.refresh_rate_hz === refreshNumber))
-          );
-
-          candidates.sort(
-            (
-              a: { ram_gb?: number | null; refresh_rate_hz?: number | null },
-              b: { ram_gb?: number | null; refresh_rate_hz?: number | null }
-            ) =>
-              Number(b.ram_gb != null) +
-              Number(b.refresh_rate_hz != null) -
-              Number(a.ram_gb != null) -
-              Number(a.refresh_rate_hz != null)
-          );
-
-          const candidate = candidates[0];
-
-          if (
-            candidate &&
-            [
-              candidate.general,
-              candidate.red_dot,
-              candidate.scope_2x,
-              candidate.scope_4x,
-              candidate.sniper,
-              candidate.free_look,
-            ].every(
-              (value: unknown) =>
-                typeof value === "number" &&
-                Number.isFinite(value) &&
-                value >= 0 &&
-                value <= 200
-            )
-          ) {
-            matchedProfile = candidate;
-          }
-        }
-      } catch (error) {
-        console.warn("Database unavailable; using experimental generation.", error);
-      }
-
-      if (matchedProfile) {
-        setSettings({
-          general: matchedProfile.general!,
-          redDot: matchedProfile.red_dot!,
-          scope2x: matchedProfile.scope_2x!,
-          scope4x: matchedProfile.scope_4x!,
-          sniper: matchedProfile.sniper!,
-          freeLook: matchedProfile.free_look!,
-        });
-
-        setSettingsOrigin("database");
-        setProfileType(
-          matchedProfile.config_type === "tested" ? "tested" : "experimental"
-        );
-        setGenerationNote(
-          matchedProfile.source_name
-            ? `Approved database profile from ${matchedProfile.source_name}.`
-            : "Matched an approved database profile for this device."
-        );
-        return;
-      }
-
-      // Experimental starting estimate, not a tested configuration.
-      let base = 175;
-      const ramNumber = Number.parseInt(ram, 10);
-      const refreshNumber = Number.parseInt(refreshRate, 10);
-      const factors: string[] = [];
-
-      if (Number.isFinite(ramNumber)) {
-        if (ramNumber === 4) base -= 8;
-        if (ramNumber === 6) base -= 3;
-        if (ramNumber === 8) base += 3;
-        if (ramNumber === 12) base += 6;
-        if (ramNumber >= 16) base += 8;
-        factors.push(`${ramNumber} GB RAM`);
-      }
-
-      if (Number.isFinite(refreshNumber)) {
-        if (refreshNumber === 90) base += 3;
-        if (refreshNumber === 120) base += 7;
-        if (refreshNumber >= 144) base += 9;
-        factors.push(`${refreshNumber} Hz refresh rate`);
-      }
-
-      if (fingers === "2") base -= 5;
-      if (fingers === "4") base += 5;
-      if (fingers === "5") base += 7;
-      if (fingers === "6") base += 8;
-      factors.push(`${fingers}-finger layout`);
-
-      if (gyro === "Yes") {
-        base -= 10;
-        factors.push("gyro enabled");
-      } else {
-        factors.push("gyro disabled");
-      }
-
-      if (style === "Aggressive") base += 8;
-      if (style === "Steady") base -= 7;
-      factors.push(`${style.toLowerCase()} gameplay`);
-
-      if (aim === "Fast drag") base += 7;
-      if (aim === "Precise") base -= 4;
-      factors.push(`${aim.toLowerCase()} aim preference`);
-
-      const clamp = (value: number) =>
-        Math.max(0, Math.min(200, Math.round(value)));
-
-      setSettings({
-        general: clamp(base),
-        redDot: clamp(base - 12),
-        scope2x: clamp(base - 25),
-        scope4x: clamp(base - 39),
-        sniper: clamp(base - 65),
-        freeLook: clamp(base - 5),
+      const response = await fetch("/api/generation-payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(configuration),
       });
 
-      setSettingsOrigin("experimental");
-      setProfileType(null);
-      setGenerationNote(
-        `Experimental estimate based on: ${factors.join(", ")}. Storage is shown for reference, not used as a sensitivity measurement. These values are starting points to test and adjust in-game.`
-      );
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not create the payment request.");
+      }
+
+      if (!data.token) {
+        throw new Error("The payment request did not return a secure token.");
+      }
+
+      const details = data.paymentDetails || data.payment || data;
+
+      setPaymentRequest({
+        token: data.token,
+        amount: Number(data.payment?.amount_ngn ?? data.amount ?? details.amount ?? 3100),
+        bank: String(details.bank ?? details.bankName ?? data.bank ?? "OPay"),
+        accountName: String(
+          details.accountName ?? details.account_name ?? data.accountName ?? "Favour"
+        ),
+        accountNumber: String(
+          details.accountNumber ??
+          details.account_number ??
+          data.accountNumber ??
+          "9014279449"
+        ),
+      });
     } catch (error) {
-      console.error("Sensitivity generation failed:", error);
-      setGenerationError("Generation failed. Please try again.");
+      setGenerationError(
+        error instanceof Error
+          ? error.message
+          : "Could not start the payment request. Please try again."
+      );
     } finally {
       setGenerating(false);
     }
+  }
+
+  function handleApprovedPayment(result: {
+    general: number;
+    redDot: number;
+    scope2x: number;
+    scope4x: number;
+    sniper: number;
+    freeLook: number;
+    origin: "database" | "experimental";
+    profileType: "tested" | "experimental" | null;
+    note: string;
+  }) {
+    setSettings({
+      general: result.general,
+      redDot: result.redDot,
+      scope2x: result.scope2x,
+      scope4x: result.scope4x,
+      sniper: result.sniper,
+      freeLook: result.freeLook,
+    });
+    setSettingsOrigin(result.origin);
+    setProfileType(result.profileType);
+    setGenerationNote(result.note);
+    setGenerationError("");
+    setPaymentRequest(null);
   }
 
   const settingRows: { key: keyof Settings; label: string }[] = [
@@ -1224,7 +1148,14 @@ function copySettings() {
           </button>
         </section>
 
-        {settings && (
+        {paymentRequest && (
+    <GenerationPaymentPanel
+      request={paymentRequest}
+      onApproved={handleApprovedPayment}
+    />
+  )}
+
+  {settings && (
           <section className="mt-6 rounded-3xl border border-[#d5e2f0] bg-[#edf6ff]/50 p-5 sm:p-8">
             <div className="mb-6">
               <p className="text-xs font-bold uppercase tracking-widest text-[#087bff]">

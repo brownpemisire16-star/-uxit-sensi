@@ -49,6 +49,9 @@ function cleanSettings(input: unknown): PlatformSettings | null {
       premiumPrice: money(pricing.premiumPrice),
       accessCodePrice: money(pricing.accessCodePrice),
       paymentsEnabled: bool(pricing.paymentsEnabled),
+      paymentBank: text(pricing.paymentBank, 60, "OPay") || "OPay",
+      paymentAccountName: text(pricing.paymentAccountName, 100, "Favour") || "Favour",
+      paymentAccountNumber: text(pricing.paymentAccountNumber, 20, "9014279449"),
     },
     features: cleanFeatures,
     legal: {

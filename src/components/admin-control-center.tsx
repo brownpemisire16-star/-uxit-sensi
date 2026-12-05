@@ -234,8 +234,11 @@ export default function AdminControlCenter() {
 
             {section === "pricing" && (
               <div className={`${card} space-y-4`}>
-                <div><h3 className="font-black text-[#10213a]">Pricing controls</h3><p className={muted}>Set the prices you intend to use. These are stored as platform settings; payment collection is not connected yet.</p></div>
+                <div><h3 className="font-black text-[#10213a]">Pricing controls</h3><p className={muted}>Set the generation price and the bank account players should use for manual transfers. Receipts are reviewed in the Generation Payments section.</p></div>
                 <div><label className={label}>Currency code</label><input className={input} maxLength={8} value={settings.pricing.currency} onChange={(e) => updatePricing("currency", e.target.value.toUpperCase())} placeholder="NGN" /></div>
+                <div><label className={label}>Payment bank</label><input className={input} maxLength={60} value={settings.pricing.paymentBank} onChange={(e) => updatePricing("paymentBank", e.target.value)} placeholder="OPay" /></div>
+                <div><label className={label}>Account name</label><input className={input} maxLength={100} value={settings.pricing.paymentAccountName} onChange={(e) => updatePricing("paymentAccountName", e.target.value)} placeholder="Favour" /></div>
+                <div><label className={label}>Account number</label><input className={input} maxLength={20} value={settings.pricing.paymentAccountNumber} onChange={(e) => updatePricing("paymentAccountNumber", e.target.value)} placeholder="9014279449" /></div>
                 {([
                   ["sensitivityPrice", "Sensitivity configuration price"],
                   ["premiumPrice", "Premium access price"],
@@ -245,9 +248,9 @@ export default function AdminControlCenter() {
                 ))}
                 <label className="flex items-start gap-3 rounded-xl bg-[#f5f9fe] p-4">
                   <input type="checkbox" checked={settings.pricing.paymentsEnabled} onChange={(e) => updatePricing("paymentsEnabled", e.target.checked)} className="mt-1 h-4 w-4 accent-[#087bff]" />
-                  <span><strong className="block text-sm text-[#243b59]">Mark payments as enabled</strong><span className="text-xs leading-5 text-[#718198]">This is a configuration switch only. Do not enable until a payment provider and secure payment verification workflow are implemented.</span></span>
+                  <span><strong className="block text-sm text-[#243b59]">Mark payments as enabled</strong><span className="text-xs leading-5 text-[#718198]">Enable manual bank-transfer payments only after the database migration has been applied and the full payment flow has been tested.</span></span>
                 </label>
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-800">Changing a price here does not charge customers or activate checkout. Payment processing and order management need a separate secure implementation.</div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-800">Players must transfer the exact amount and submit proof. Admin approval releases one sensitivity generation. Each new generation requires a new payment.</div>
               </div>
             )}
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminGenerationPayments from "@/components/admin-generation-payments";
 import { requireAdmin } from "@/lib/supabase/admin";
 import AdminSignOut from "@/components/admin-sign-out";
 import AdminModeration from "@/components/admin-moderation";
@@ -42,7 +43,8 @@ export default async function AdminPage() {
         <div id="moderation" className="mt-8">
           <h2 className="text-xl font-black">Evidence and sensitivity moderation</h2>
           <p className="mt-1 text-sm text-[#718198]">Review submissions and decide which records are approved for public use.</p>
-          <AdminModeration />
+          <AdminGenerationPayments />
+      <AdminModeration />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-4 text-sm font-bold text-[#087bff]">

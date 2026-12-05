@@ -21,6 +21,9 @@ export type PlatformSettings = {
     premiumPrice: number;
     accessCodePrice: number;
     paymentsEnabled: boolean;
+    paymentBank: string;
+    paymentAccountName: string;
+    paymentAccountNumber: string;
   };
   features: {
     generator: boolean;
@@ -51,10 +54,13 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   },
   pricing: {
     currency: "NGN",
-    sensitivityPrice: 0,
+    sensitivityPrice: 3100,
     premiumPrice: 0,
     accessCodePrice: 0,
     paymentsEnabled: false,
+    paymentBank: "OPay",
+    paymentAccountName: "Favour",
+    paymentAccountNumber: "9014279449",
   },
   features: {
     generator: true,
