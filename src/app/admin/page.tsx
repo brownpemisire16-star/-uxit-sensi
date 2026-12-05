@@ -1,44 +1,38 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/supabase/admin";
+import AdminSignOut from "@/components/admin-sign-out";
+import AdminModeration from "@/components/admin-moderation";
 
-export default function AdminPage() {
+export const instant = false;
+
+export default async function AdminPage() {
+  const { user } = await requireAdmin();
+
   return (
-    <main className="min-h-screen bg-[#080d12] px-4 py-12">
-      <div className="mx-auto max-w-4xl">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#20d9e8]">
-          UXIT SENSI · Platform management
-        </p>
-        <h1 className="mt-3 text-3xl font-black text-[#edf7fa] sm:text-5xl">
-          Evidence review
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-[#91a7b0]">
-          Public submissions are stored as pending evidence. Review and
-          approve them through your private Supabase dashboard. This page
-          does not expose administrative database access.
-        </p>
+    <main className="min-h-screen bg-[#080d12] px-4 py-10 text-[#edf7fa]">
+      <div className="mx-auto max-w-5xl">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[.2em] text-[#20d9e8]">UXIT SENSI · Private control centre</p>
+            <h1 className="mt-2 text-3xl font-black sm:text-4xl">Admin Dashboard</h1>
+            <p className="mt-2 text-sm text-[#91a7b0]">Signed in as {user.email}</p>
+          </div>
+          <AdminSignOut />
+        </div>
 
-        <section className="mt-8 rounded-3xl border border-[#263d48] bg-[#111d25] p-6">
-          <h2 className="text-xl font-black text-[#edf7fa]">
-            Review submissions
-          </h2>
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-6 text-[#91a7b0]">
-            <li>Open your UXIT SENSI project in Supabase.</li>
-            <li>Open Table Editor and select evidence_submissions.</li>
-            <li>Filter the status column to pending_review.</li>
-            <li>Check each submission and its evidence source.</li>
-            <li>Record your decision and review notes in the database.</li>
-            <li>Only approved submissions appear in the public Evidence Centre.</li>
-          </ol>
-          <p className="mt-5 rounded-xl bg-[#10252d] p-4 text-sm leading-6 text-[#20d9e8]">
-            Keep your Supabase dashboard credentials private. Never put a
-            service-role or secret key in website code.
-          </p>
-          <Link
-            href="/evidence"
-            className="mt-6 inline-flex rounded-xl bg-[#20d9e8] px-5 py-3 text-sm font-bold text-[#061216] hover:bg-[#08aebe]"
-          >
-            Open Evidence Centre
-          </Link>
+        <section className="mt-6 rounded-2xl border border-[#263d48] bg-[#111d25] p-5">
+          <h2 className="font-black text-[#20d9e8]">Administrator security</h2>
+          <p className="mt-2 text-sm text-[#91a7b0]">This private dashboard is restricted to the approved administrator. Player pages remain public and do not require accounts.</p>
+          <Link href="/admin/change-password" className="mt-4 inline-flex rounded-xl border border-[#20d9e8] px-4 py-2 text-sm font-bold text-[#20d9e8]">Change password</Link>
         </section>
+
+        <AdminModeration />
+
+        <div className="mt-8 flex flex-wrap gap-4 text-sm">
+          <Link href="/devices" className="text-[#20d9e8] underline">Device catalogue</Link>
+          <Link href="/research" className="text-[#20d9e8] underline">Research centre</Link>
+          <Link href="/" className="text-[#20d9e8] underline">Public website</Link>
+        </div>
       </div>
     </main>
   );

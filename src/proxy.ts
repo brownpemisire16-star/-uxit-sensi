@@ -3,7 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -13,21 +12,42 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
-
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
     }
   );
 
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const path = request.nextUrl.pathname;
+  const isAdminArea = path === "/admin" || path.startsWith("/admin/");
+  const isPublicAdminPage = [
+    "/admin/login",
+    "/admin/forgot-password",
+    "/admin/reset-password",
+  ].includes(path);
+
+  if (isAdminArea && !isPublicAdminPage) {
+    const approvedEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    if (!user || !approvedEmail || user.email?.toLowerCase() !== approvedEmail) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/admin/login";
+      destination.search = "";
+      return NextResponse.redirect(destination);
+    }
+  }
+
+  if (path === "/admin/login" && user) {
+    const approvedEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    if (approvedEmail && user.email?.toLowerCase() === approvedEmail) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/admin";
+      destination.search = "";
+      return NextResponse.redirect(destination);
+    }
+  }
 
   return response;
 }
