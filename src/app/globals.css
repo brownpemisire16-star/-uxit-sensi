@@ -36,8 +36,9 @@ button, input { font: inherit; }
   border-radius: 10px; width: 34px; height: 34px; font-weight: 900;
   box-shadow: 0 5px 15px #087bff35;
 }
-.nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: #245078; font-size: 11px; font-weight: 700; white-space: normal; }
-.nav-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 7px 11px; border: 1px solid #cfe3fa; border-radius: 9px; background: #f5f9fe; transition: .2s ease; }\n.nav-links a:hover { border-color: var(--blue); background: #eaf4ff; color: var(--blue); }
+.nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: #66758b; font-size: 11px; font-weight: 600; white-space: normal; }
+.nav-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 7px 11px; border: 1px solid #dce8f5; border-radius: 9px; background: #fff; transition: .2s ease; }
+.nav-links a:hover { color: var(--blue); border-color: var(--blue); }
 .nav-button { background: var(--blue); color: #fff; padding: 12px 19px; border-radius: 9px; font-size: 13px; font-weight: 700; }
 .nav-button span { margin-left: 9px; }
 
@@ -127,7 +128,7 @@ button, input { font: inherit; }
 
 @media (max-width: 800px) {
   .navbar { padding: 10px 5%; height: auto; min-height: 68px; flex-wrap: wrap; gap: 10px; }
-  .nav-links { display: flex; order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: center; gap: 7px; padding: 10px 0; white-space: normal; }
+  .nav-links { display: flex; order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: center; gap: 7px; padding: 8px 0 10px; white-space: normal; }
   .nav-button { order: 2; }
   .brand { order: 1; }
   .hero { grid-template-columns: 1fr; padding: 65px 7% 50px; gap: 20px; }
@@ -161,6 +162,117 @@ button, input { font: inherit; }
   .search-box input { font-size: 10px; }
   .search-box button { padding: 12px; }
   .footer p { width: 100%; }
+}
+
+/* ===== STAGE 12: DARK DESIGN SYSTEM ===== */
+:root {
+  --blue: #20d9e8;
+  --blue-dark: #08aebe;
+  --pale: #10252d;
+  --ink: #edf7fa;
+  --muted: #91a7b0;
+  --white: #ffffff;
+}
+
+body {
+  background: #080d12;
+  color: #edf7fa;
+}
+
+/* Homepage navigation */
+.navbar {
+  background: #0b1219;
+  border-bottom: 1px solid #1b303a;
+}
+.nav-links { color: #9aabb5; }
+.nav-links a:hover { color: #20d9e8; }
+.nav-button { color: #061216; }
+.brand b { color: #20d9e8; }
+
+/* Homepage hero */
+.hero {
+  background: radial-gradient(ellipse at 83% 48%, #12313b 0, #080d12 55%);
+}
+.announcement {
+  background: #10252d;
+  border-color: #24505a;
+  color: #20d9e8;
+}
+.hero h1 { color: #f1f8fa; }
+.hero-description,
+.hero-trust { color: #91a7b0; }
+.secondary-button {
+  color: #eaf5f7;
+  background: #101a22;
+  border-color: #2a3b45;
+}
+
+/* Homepage visual card */
+.device-card {
+  background: linear-gradient(145deg, #14232c, #0c151c);
+  border-color: #25434d;
+  box-shadow: 0 28px 70px #0008;
+}
+.verified-label,
+.bar-heading { color: #9aabb5; }
+.visual-subtitle,
+.visual-footer { color: #8299a4; }
+.visual-footer { border-color: #29404a; }
+.bar-track { background: #263b45; }
+.floating-tag {
+  background: #14232c;
+  border-color: #294b56;
+  color: #20d9e8;
+}
+
+/* Homepage statistics and sections */
+.stats {
+  background: #0c151c;
+  border-color: #1c303a;
+}
+.stats span { color: #9aabb5; }
+.generator-section { background: #080d12; }
+.features-section { background: #0c151c; }
+.section-heading h2,
+.bottom-cta h2 { color: #edf7fa; }
+.section-heading p,
+.bottom-cta p { color: #91a7b0; }
+
+.search-box {
+  background: #111d25;
+  border-color: #29414c;
+  box-shadow: none;
+}
+.search-box input { color: #edf7fa; }
+.search-box input::placeholder { color: #748a95; }
+
+.device-item,
+.feature-card {
+  background: #111d25;
+  border-color: #263d48;
+}
+.device-item:hover { border-color: #20d9e8; }
+.device-info strong,
+.feature-card h3 { color: #edf7fa; }
+.device-info span,
+.feature-card p { color: #91a7b0; }
+.phone-icon,
+.feature-icon { background: #16323a; color: #20d9e8; }
+.empty-state { background: #111d25; color: #edf7fa; }
+.empty-state p { color: #91a7b0; }
+
+.bottom-cta {
+  background: linear-gradient(180deg, #080d12, #10212a);
+}
+.footer {
+  background: #080d12;
+  border-color: #1b303a;
+}
+.footer p,
+.copyright { color: #8299a4; }
+
+@media (max-width: 800px) {
+  .navbar { background: #0b1219; }
 }
 
 @source "../";
