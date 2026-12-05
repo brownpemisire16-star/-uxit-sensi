@@ -114,7 +114,7 @@ export async function GET(request: Request) {
     const db = serviceClient();
     const { data, error } = await db
       .from("generation_payments")
-      .select("id,device_name,amount_ngn,status,result,review_note,created_at,reviewed_at")
+      .select("id,device_name,amount_ngn,status,result,created_at,reviewed_at")
       .eq("token_hash", hashToken(token))
       .maybeSingle();
 
@@ -129,7 +129,6 @@ export async function GET(request: Request) {
         amount: data.amount_ngn,
         status: data.status,
         result: data.status === "approved" ? data.result : null,
-        reviewNote: data.review_note,
         createdAt: data.created_at,
         reviewedAt: data.reviewed_at,
       },
