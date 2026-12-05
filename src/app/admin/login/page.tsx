@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
@@ -46,7 +45,6 @@ export default function AdminLoginPage() {
           {error && <p role="alert" className="rounded-xl bg-red-950/50 p-3 text-sm text-red-300">{error}</p>}
           <button disabled={loading} className="w-full rounded-xl bg-[#20d9e8] px-5 py-3 font-black text-[#061216] disabled:opacity-50">{loading ? "Signing in..." : "Sign in securely"}</button>
         </form>
-        <Link href="/admin/forgot-password" className="mt-5 inline-block text-sm font-bold text-[#20d9e8]">Forgot password?</Link>
       </section>
     </main>
   );
