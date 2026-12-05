@@ -270,7 +270,7 @@ export default function AdminControlCenter() {
                   ["maintenanceMode", "Maintenance mode"],
                 ] as const).map(([key, title]) => (
                   <label key={key} className="flex items-center justify-between gap-4 rounded-xl border border-[#e4edf7] p-3">
-                    <span><strong className="block text-sm text-[#243b59]">{title}</strong><span className="text-xs text-[#8191a5]">{key === "maintenanceMode" ? "Saved maintenance flag; does not yet block public pages" : "Controls visibility in the shared navigation"}</span></span>
+                    <span><strong className="block text-sm text-[#243b59]">{title}</strong><span className="text-xs text-[#8191a5]">{key === "maintenanceMode" ? "Redirects public pages to the maintenance screen while enabled" : "Controls visibility in the shared navigation"}</span></span>
                     <input type="checkbox" checked={settings.features[key]} onChange={(e) => updateFeature(key, e.target.checked)} className="h-5 w-5 shrink-0 accent-[#087bff]" />
                   </label>
                 ))}
