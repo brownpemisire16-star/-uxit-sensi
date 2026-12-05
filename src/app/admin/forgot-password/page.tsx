@@ -21,7 +21,7 @@ export default function ForgotAdminPasswordPage() {
       redirectTo: `${window.location.origin}/auth/callback?next=/admin/reset-password`,
     });
 
-    if (error) setError("Could not send the reset email. Check the address and Supabase email settings.");
+    if (error) setError(`Supabase error: ${error.message}`);
     else setMessage("If this address is registered, a password reset email will arrive shortly.");
     setLoading(false);
   }
