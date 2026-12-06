@@ -11,6 +11,16 @@ let cachedTotal = 0;
 let cachedPhonesAt = 0;
 const DEVICE_CACHE_TTL = 24 * 60 * 60 * 1000;
 
+function normalize(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
 async function getPhones() {
   if (cachedPhones && Date.now() - cachedPhonesAt < DEVICE_CACHE_TTL) {
     return { phones: cachedPhones, total: cachedTotal };
@@ -42,14 +52,18 @@ async function getPhones() {
 }
 
 export async function GET(request: NextRequest) {
-  const query =
-    request.nextUrl.searchParams.get("q")?.trim().toLowerCase() || "";
+  const rawQuery = request.nextUrl.searchParams.get("q")?.trim() || "";
 
-  if (query.length > 100) {
-    return NextResponse.json({ error: "Device search is too long." }, { status: 400 });
+  if (rawQuery.length > 100) {
+    return NextResponse.json(
+      { error: "Device search is too long." },
+      { status: 400 }
+    );
   }
 
-  if (!query || query.length < 2) {
+  const query = normalize(rawQuery);
+
+  if (query.length < 2) {
     return NextResponse.json({
       count: 0,
       totalInProvider: null,
@@ -66,21 +80,30 @@ export async function GET(request: NextRequest) {
 
   try {
     const { phones, total } = await getPhones();
-    const terms = query.split(/\s+/).filter(Boolean);
+    const terms = query.split(" ");
 
     const matches = phones
       .map((phone) => {
-        const searchable =
-          `${phone.name} ${phone.slug.replace(/-/g, " ")}`.toLowerCase();
+        const name = normalize(phone.name);
+        const slug = normalize(phone.slug.replace(/-/g, " "));
+        const searchable = `${name} ${slug}`;
 
-        if (!terms.every((term) => searchable.includes(term))) return null;
+        if (!terms.every((term) => searchable.includes(term))) {
+          return null;
+        }
 
         let score = 0;
 
-        if (phone.name.toLowerCase() === query) score += 100;
-        if (phone.name.toLowerCase().startsWith(query)) score += 30;
-        if (phone.slug.toLowerCase().startsWith(query.replace(/\s+/g, "-"))) {
-          score += 20;
+        if (name === query || slug === query) score += 1000;
+        if (name.startsWith(query)) score += 700;
+        if (slug.startsWith(query)) score += 650;
+        if (name.includes(query)) score += 550;
+        if (slug.includes(query)) score += 500;
+
+        for (const term of terms) {
+          if (name.split(" ").includes(term)) score += 60;
+          else if (slug.split(" ").includes(term)) score += 50;
+          else score += 10;
         }
 
         return { phone, score };
@@ -89,7 +112,11 @@ export async function GET(request: NextRequest) {
         (item): item is { phone: DeviceIndexRecord; score: number } =>
           item !== null
       )
-      .sort((a, b) => b.score - a.score || a.phone.name.localeCompare(b.phone.name));
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          a.phone.name.localeCompare(b.phone.name)
+      );
 
     return NextResponse.json({
       count: matches.length,

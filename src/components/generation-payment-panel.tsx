@@ -34,7 +34,10 @@ export default function GenerationPaymentPanel({
   const [message, setMessage] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
   const onApprovedRef = useRef(onApproved);
-  onApprovedRef.current = onApproved;
+
+  useEffect(() => {
+    onApprovedRef.current = onApproved;
+  }, [onApproved]);
 
   useEffect(() => {
     let active = true;
@@ -203,10 +206,33 @@ export default function GenerationPaymentPanel({
         )}
 
         {status === "pending" && (
-          <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm font-semibold text-white">
-            Your proof has been submitted. This page will check for approval
-            automatically.
-          </p>
+          <>
+            <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm font-semibold text-white">
+              Your proof has been submitted. This page will check for approval
+              automatically.
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <a
+                href="https://wa.me/2349161249880?text=Hello%2C%20I%20have%20submitted%20my%20UXIT%20SENSI%20payment%20proof%20and%20need%20assistance."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-xl bg-[#087bff] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#0564dc]"
+              >
+                Contact Owner on WhatsApp
+              </a>
+
+              <a
+                href="tel:+2349014279449"
+                className="inline-flex items-center justify-center rounded-xl border border-blue-400/50 bg-[#0b2040] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-blue-900"
+              >
+                Call Owner
+              </a>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-white/70">
+              Need help while waiting? Contact the owner directly.
+            </p>
+          </>
         )}
 
         {status === "rejected" && (
