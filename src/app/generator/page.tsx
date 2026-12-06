@@ -637,21 +637,30 @@ function copySettings() {
     if (!settings) return;
 
     const system = isAppleDevice ? "iOS" : "Android";
-    const profile = settingsOrigin === "database"
-      ? profileType || "experimental"
-      : "experimental";
-    const profileLabel = profile.charAt(0).toUpperCase() + profile.slice(1);
-    const known = (value: string) =>
-      value && value !== "Not sure" ? value : "Not specified";
-
     const sensitivity = [
+      `- 2x Scope: ${settings.scope2x}`,
+      `- 4x Scope: ${settings.scope4x}`,
+      `- Free Look: ${settings.freeLook}`,
       `- General: ${settings.general}`,
       `- Red Dot: ${settings.redDot}`,
-      `- 2X Scope: ${settings.scope2x}`,
-      `- 4X Scope: ${settings.scope4x}`,
       `- Sniper Scope: ${settings.sniper}`,
-      `- Free Look: ${settings.freeLook}`,
     ];
+
+    const screenSize = selectedDevice?.display?.size_inch ??
+      selectedDevice?.display?.size_inches;
+    const detectedRefresh = getRefreshRate(selectedDevice?.display);
+    const screenDescription =
+      typeof screenSize === "number"
+        ? `${screenSize}-inch screen`
+        : "screen specifications not fully available";
+    const refreshDescription =
+      detectedRefresh !== null ? `${detectedRefresh}Hz` : "refresh rate not listed";
+
+    const isXiaomiFamily = /xiaomi|redmi|poco/i.test(
+      `${selectedDevice?.brand?.name || ""} ${deviceName}`
+    );
+
+    const androidDpi = "Not specified — keep your current Minimum Width setting";
 
     const deviceOptions = isAppleDevice
       ? [
@@ -659,54 +668,68 @@ function copySettings() {
           `- Touch Accommodations: ${touchAccommodations}`,
           `- Switch Control Loops: ${switchControlLoops}`,
           `- Scanning Mode: ${scanningMode}`,
+          "- Haptic Touch: Fast",
         ]
       : [
-          `- Gyroscope: ${gyro === "Yes" ? "Enabled" : "Disabled"}`,
-          `- Control Layout: ${fingers}-Finger`,
-          `- Gameplay Style: ${style}`,
-          `- Aim Preference: ${aim}`,
+          `- DPI: ${androidDpi}`,
+          "- Pointer Speed: Max",
+          "- Animations: 0.5x",
+          isXiaomiFamily
+            ? "- Game Turbo: On"
+            : "- Game Mode: Enable the built-in gaming mode if available",
         ];
 
-    const graphicsOptions = isAppleDevice
+    const graphicsOptions = [
+      `- FPS: ${fps}`,
+      `- Graphics: ${graphics}`,
+      `- High Resolution: ${highResolution}`,
+      `- Shadow: ${shadow}`,
+    ];
+
+    const proTips = isAppleDevice
       ? [
-          `• FPS: ${fps}`,
-          `• Graphics: ${graphics}`,
-          `• High Resolution: ${highResolution}`,
-          `• Shadow: ${shadow}`,
+          `- ${deviceName}: ${screenDescription}, ${refreshDescription}. Treat these sensitivity values as starting points and adjust after testing.`,
+          "- Keep thumb friction comfortable (use a suitable screen protector or gaming finger sleeves if needed).",
+          "- Use small, controlled drag movements and practise in Training Ground.",
+          "- Keep iOS accessibility options at settings that feel comfortable; they are not required for Free Fire aiming.",
+          "- If aim stops below the target, adjust General slightly. If it overshoots, reduce it slightly.",
         ]
-      : [`• Refresh Rate: ${known(refreshRate)}`];
+      : [
+          `- ${deviceName}: ${screenDescription}, ${refreshDescription}. Use the generated General sensitivity as a starting point and test it on your device.`,
+          "- Keep thumb friction comfortable (use a suitable screen protector or gaming finger sleeves if needed).",
+          "- Practise controlled diagonal and vertical drags in Training Ground to find the movement that suits your device.",
+          isXiaomiFamily
+            ? "- Turn on Game Turbo before playing if it is available on your device."
+            : "- Enable your phone's built-in Game Mode or Game Booster if available.",
+          "- If aim stops below the target, adjust General slightly. If it overshoots, reduce it slightly.",
+        ];
 
     const text = [
-      "🔥 *UXIT SENSI PREMIUM CONFIG* 🔥",
+      "🔥 _UXIT SENSI PREMIUM CONFIG_ 🔥",
       "",
-      "📱 *DEVICE INFORMATION*",
-      `• Model: ${deviceName}`,
-      `• System: ${system}`,
-      `• Display DPI (estimated): ${isAppleDevice ? "Not applicable" : displayDpi !== null ? displayDpi : "Unavailable"}`,
-      `• RAM: ${known(ram)}`,
-      `• Storage: ${known(storage)}`,
-      `• Refresh Rate: ${known(refreshRate)}`,
-      `• Profile Type: ${profileLabel}`,
-      `• Fire Button Size: ${fireButtonSize}%`,
+      "📱 _DEVICE INFORMATION_",
+      `- Model: ${deviceName}`,
+      `- System: ${system}`,
+      ...(isAppleDevice
+        ? [`- Cursor Speed: ${cursorSpeed}`]
+        : [`- DPI: ${androidDpi}`]),
+      `- Fire Button Size: ${fireButtonSize}%`,
       "",
-      "🎯 *SENSITIVITY SETTINGS (0-200)*",
-      "",
+      "🎯 _SENSITIVITY SETTINGS (0-200)_",
       ...sensitivity,
       "",
-      isAppleDevice ? "⚙️ *iOS / DEVICE OPTIONS*" : "⚙️ *SYSTEM / DEVELOPER OPTIONS*",
+      isAppleDevice
+        ? "⚙️ _SYSTEM / iOS OPTIONS_"
+        : "⚙️ _ANDROID / DEVELOPER OPTIONS_",
       ...deviceOptions,
       "",
-      "🎮 *IN-GAME GRAPHICS & CONTROLS*",
-      `• Profile: ${profileLabel}`,
+      "🎮 _IN-GAME GRAPHICS & CONTROLS_",
       ...graphicsOptions,
       "",
-      "💡 *PRO TIPS*",
-      "• Practise your aim in Training Ground.",
-      "• Keep your fire button comfortable.",
-      "• Avoid changing sensitivity too often.",
-      "• Test your settings before ranked matches.",
+      "💡 _PRO TIPS_",
+      ...proTips,
       "",
-      "📞 *PREMIUM SUPPORT*",
+      "📞 _PREMIUM SUPPORT_",
       "Direct: +234 916 124 9880",
       "",
       "(Generated by UXIT Sensi web)",
