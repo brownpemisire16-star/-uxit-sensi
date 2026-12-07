@@ -528,8 +528,12 @@ export default function GeneratorPage() {
     note: string;
   }) {
     setSettings({
-      general: result.general,
-      redDot: result.redDot,
+      general: isAppleDevice
+        ? result.general
+        : Math.min(200, Math.max(180, result.general)),
+      redDot: isAppleDevice
+        ? result.redDot
+        : Math.min(200, Math.max(180, result.redDot)),
       scope2x: result.scope2x,
       scope4x: result.scope4x,
       sniper: result.sniper,
