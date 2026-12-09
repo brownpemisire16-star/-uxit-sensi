@@ -1,4 +1,5 @@
 import { rejectCrossOriginMutation } from "@/lib/security";
+import { notifyAdminDevices } from "@/lib/push-notifications";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
@@ -114,6 +115,12 @@ export async function POST(request: Request) {
     if (payment.receipt_path) {
       await db.storage.from("payment-proofs").remove([payment.receipt_path]);
     }
+
+    await notifyAdminDevices({
+      title: "New payment proof received",
+      body: "A player submitted payment proof. Tap to review.",
+      url: "/admin#payments",
+    });
 
     return NextResponse.json({ success: true, status: updated.status });
   } catch {

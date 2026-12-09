@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "UXIT SENSI",
+  "short_name": "UXIT SENSI",
+  "description": "Free Fire sensitivity configuration platform",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080d12",
+  "theme_color": "#080d12",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

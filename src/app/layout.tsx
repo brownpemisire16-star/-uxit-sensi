@@ -19,6 +19,16 @@ export const metadata: Metadata = {
   description:
     "Discover personalised Free Fire sensitivity recommendations for Android and iPhone. Explore device-specific settings, community research and gaming tools.",
   applicationName: "UXIT SENSI",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "UXIT SENSI",
+  },
 };
 
 export default function RootLayout({
