@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/supabase/admin";
 import AdminSignOut from "@/components/admin-sign-out";
 import AdminModeration from "@/components/admin-moderation";
 import AdminPushNotifications from "@/components/admin-push-notifications";
+import AdminLicences from "@/components/admin-licences";
 
 export const instant = false;
 
@@ -42,6 +43,8 @@ export default async function AdminPage() {
         </section>
 
         <AdminPushNotifications />
+
+        <AdminLicences />
 
         <div id="payments" className="mt-8">
           <h2 className="text-xl font-black">Generation payment approvals</h2>
