@@ -1,7 +1,5 @@
 "use client";
 
-import GenerationPaymentPanel, { type GenerationPaymentRequest } from "@/components/generation-payment-panel";
-
 import { useEffect, useMemo, useState } from "react";
 
 type PhoneResult = {
@@ -159,7 +157,6 @@ export default function GeneratorPage() {
   const [settingsOrigin, setSettingsOrigin] = useState<"database" | "experimental" | null>(null);
   const [profileType, setProfileType] = useState<"tested" | "experimental" | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [paymentRequest, setPaymentRequest] = useState<GenerationPaymentRequest | null>(null);
   const [generationError, setGenerationError] = useState("");
   const [generationNote, setGenerationNote] = useState("");
 
@@ -449,7 +446,6 @@ export default function GeneratorPage() {
     setSettings(null);
     setSettingsOrigin(null);
     setProfileType(null);
-    setPaymentRequest(null);
 
     try {
       const configuration = {
@@ -473,7 +469,7 @@ export default function GeneratorPage() {
         system: isAppleDevice ? "iOS" : "Android",
       };
 
-      const response = await fetch("/api/generation-payments", {
+      const response = await fetch("/api/generate-sensitivity", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(configuration),
@@ -481,35 +477,16 @@ export default function GeneratorPage() {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || "Could not create the payment request.");
+      if (!response.ok || !data.success || !data.result) {
+        throw new Error(data.error || "Could not generate sensitivity. Please try again.");
       }
 
-      if (!data.token) {
-        throw new Error("The payment request did not return a secure token.");
-      }
-
-      const details = data.paymentDetails || data.payment || data;
-
-      setPaymentRequest({
-        token: data.token,
-        amount: Number(data.payment?.amount_ngn ?? data.amount ?? details.amount ?? 3100),
-        bank: String(details.bank ?? details.bankName ?? data.bank ?? "OPay"),
-        accountName: String(
-          details.accountName ?? details.account_name ?? data.accountName ?? "Favour"
-        ),
-        accountNumber: String(
-          details.accountNumber ??
-          details.account_number ??
-          data.accountNumber ??
-          "9014279449"
-        ),
-      });
+      handleApprovedPayment(data.result);
     } catch (error) {
       setGenerationError(
         error instanceof Error
           ? error.message
-          : "Could not start the payment request. Please try again."
+          : "Could not generate sensitivity. Please try again."
       );
     } finally {
       setGenerating(false);
@@ -543,7 +520,6 @@ export default function GeneratorPage() {
     setProfileType(result.profileType);
     setGenerationNote(result.note);
     setGenerationError("");
-    setPaymentRequest(null);
   }
 
   const settingRows: { key: keyof Settings; label: string }[] = [
@@ -1174,15 +1150,7 @@ function copySettings() {
             {generating ? "GENERATING..." : settings ? "GENERATE AGAIN" : "GENERATE SENSI"}
           </button>
         </section>
-
-        {paymentRequest && (
-    <GenerationPaymentPanel
-      request={paymentRequest}
-      onApproved={handleApprovedPayment}
-    />
-  )}
-
-  {settings && (
+{settings && (
           <section className="mt-6 rounded-3xl border border-[#d5e2f0] bg-[#edf6ff]/50 p-5 sm:p-8">
             <div className="mb-6">
               <p className="text-xs font-bold uppercase tracking-widest text-[#087bff]">
