@@ -481,7 +481,7 @@ export default function GeneratorPage() {
         throw new Error(data.error || "Could not generate sensitivity. Please try again.");
       }
 
-      handleApprovedPayment(data.result);
+      applyGeneratedResult(data.result);
     } catch (error) {
       setGenerationError(
         error instanceof Error
@@ -493,7 +493,7 @@ export default function GeneratorPage() {
     }
   }
 
-  function handleApprovedPayment(result: {
+  function applyGeneratedResult(result: {
     general: number;
     redDot: number;
     scope2x: number;

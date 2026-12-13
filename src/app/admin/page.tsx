@@ -1,5 +1,4 @@
 import Link from "next/link";
-import AdminGenerationPayments from "@/components/admin-generation-payments";
 import { requireAdmin } from "@/lib/supabase/admin";
 import AdminSignOut from "@/components/admin-sign-out";
 import AdminModeration from "@/components/admin-moderation";
@@ -33,24 +32,18 @@ export default async function AdminPage() {
           <Link href="/admin/control" className="rounded-2xl border border-[#cfe3fa] bg-white p-5 shadow-sm transition hover:border-[#087bff]">
             <p className="text-xs font-black uppercase tracking-widest text-[#087bff]">Platform settings</p>
             <h2 className="mt-2 text-xl font-black">Open control centre →</h2>
-            <p className="mt-2 text-sm leading-6 text-[#718198]">Manage website text, pricing, feature switches, legal pages and configurable feature entries.</p>
+            <p className="mt-2 text-sm leading-6 text-[#718198]">Manage website content, feature switches, legal pages and configurable feature entries.</p>
           </Link>
-          <Link href="/pricing" className="rounded-2xl border border-[#dce8f5] bg-white p-5 shadow-sm transition hover:border-[#087bff]">
+          <Link href="/generator" className="rounded-2xl border border-[#dce8f5] bg-white p-5 shadow-sm transition hover:border-[#087bff]">
             <p className="text-xs font-black uppercase tracking-widest text-[#087bff]">Public site</p>
-            <h2 className="mt-2 text-xl font-black">View pricing page →</h2>
-            <p className="mt-2 text-sm leading-6 text-[#718198]">Check the public prices configured in the control centre.</p>
+            <h2 className="mt-2 text-xl font-black">Open generator →</h2>
+            <p className="mt-2 text-sm leading-6 text-[#718198]">Open the free sensitivity generator.</p>
           </Link>
         </section>
 
         <AdminPushNotifications />
 
         <AdminLicences />
-
-        <div id="payments" className="mt-8">
-          <h2 className="text-xl font-black">Generation payment approvals</h2>
-          <p className="mt-1 text-sm text-[#718198]">Review submitted payment proofs and approve or reject generation requests.</p>
-          <AdminGenerationPayments />
-        </div>
 
         <div id="moderation" className="mt-8">
           <h2 className="text-xl font-black">Evidence and sensitivity moderation</h2>

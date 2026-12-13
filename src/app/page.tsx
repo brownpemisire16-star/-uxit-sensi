@@ -89,7 +89,6 @@ export default function Home() {
           {platformSettings.features.tools && <a href="/tools">Gaming Tools</a>}
           {platformSettings.features.community && <a href="/community">Community</a>}
           {platformSettings.customFeatures.filter((feature) => feature.enabled).map((feature) => <a key={feature.id} href={feature.href}>{feature.title}</a>)}
-          <a href="/pricing">Pricing</a>
           {platformSettings.features.savedProfiles && <a href="/saved">Saved Profiles</a>}
           {platformSettings.features.profile && <a href="/profile">My Profile</a>}
           <a href="/help">Help</a>
@@ -262,7 +261,7 @@ export default function Home() {
               <div className="feature-icon">✦</div>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
-              {feature.price > 0 && <small>{platformSettings.pricing.currency} {feature.price.toLocaleString()}</small>}
+
             </a>
           ))}
         </div>
@@ -282,7 +281,6 @@ export default function Home() {
         </a>
         <p>{platformSettings.site.footerText}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <a href="/pricing">Pricing</a>
           <a href="/terms">Terms</a>
           <a href="/privacy">Privacy</a>
           <span className="copyright">© 2026 UXIT SENSI. All rights reserved.</span>

@@ -71,7 +71,6 @@ export default function SiteNav() {
     ...(settings.features.profile
       ? [{ label: "My Profile", href: "/profile" }]
       : []),
-    { label: "Pricing", href: "/pricing" },
     { label: "Help", href: "/help" },
   ];
 

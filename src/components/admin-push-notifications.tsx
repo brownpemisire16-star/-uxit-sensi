@@ -136,12 +136,12 @@ export default function AdminPushNotifications() {
   return (
     <section className="mt-5 rounded-2xl border border-[#29414b] bg-[#111d25] p-5 shadow-sm">
       <p className="text-xs font-black uppercase tracking-widest text-[#20d9e8]">
-        Payment alerts
+        Admin alerts
       </p>
       <h2 className="mt-2 text-xl font-black">Phone notifications</h2>
       <p className="mt-2 text-sm leading-6 text-[#a8bbc2]">
-        Get an alert when a player submits payment proof. Enable notifications
-        separately on each phone or browser you want to receive alerts on.
+        Enable administrator notifications
+        on each phone or browser where you want to receive alerts.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">

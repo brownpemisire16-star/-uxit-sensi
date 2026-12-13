@@ -13,16 +13,14 @@ type Stats = {
   evidenceSubmissions: number;
   sensitivityConfigurations: number;
   playerAccounts: number | null;
-  orders: number | null;
-  revenue: number | null;
 };
 
-type Section = "overview" | "website" | "pricing" | "features" | "legal" | "system";
+type Section = "overview" | "website" | "access" | "features" | "legal" | "system";
 
 const tabs: Array<{ id: Section; label: string; description: string }> = [
   { id: "overview", label: "Overview", description: "Platform status and activity" },
   { id: "website", label: "Website content", description: "Homepage text and announcements" },
-  { id: "pricing", label: "Pricing", description: "Sensitivity and premium prices" },
+  { id: "access", label: "Access", description: "Free sensitivity generation" },
   { id: "features", label: "Feature manager", description: "Control visible platform features" },
   { id: "legal", label: "Legal pages", description: "Terms and privacy text" },
   { id: "system", label: "System", description: "Maintenance and platform limits" },
@@ -35,13 +33,6 @@ const muted = "text-sm leading-6 text-[#718198]";
 const primary = "rounded-xl bg-[#087bff] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#0564dc] disabled:cursor-not-allowed disabled:opacity-50";
 const secondary = "rounded-xl border border-[#d5e2f0] bg-white px-4 py-3 text-sm font-bold text-[#275078] transition hover:border-[#087bff] hover:text-[#087bff]";
 
-function money(value: number, currency: string) {
-  try {
-    return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
-  } catch {
-    return `${currency} ${value.toLocaleString()}`;
-  }
-}
 
 export default function AdminControlCenter() {
   const [settings, setSettings] = useState<PlatformSettings>(DEFAULT_PLATFORM_SETTINGS);
@@ -49,8 +40,6 @@ export default function AdminControlCenter() {
     evidenceSubmissions: 0,
     sensitivityConfigurations: 0,
     playerAccounts: null,
-    orders: null,
-    revenue: null,
   });
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [section, setSection] = useState<Section>("overview");
@@ -67,7 +56,7 @@ export default function AdminControlCenter() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load control-centre settings.");
       setSettings(result.settings ?? DEFAULT_PLATFORM_SETTINGS);
-      setStats(result.stats ?? { evidenceSubmissions: 0, sensitivityConfigurations: 0, playerAccounts: null, orders: null, revenue: null });
+      setStats(result.stats ?? { evidenceSubmissions: 0, sensitivityConfigurations: 0, playerAccounts: null });
       setActivity(Array.isArray(result.activity) ? result.activity : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load control-centre settings.");
@@ -80,10 +69,6 @@ export default function AdminControlCenter() {
 
   function updateSite<K extends keyof PlatformSettings["site"]>(key: K, value: PlatformSettings["site"][K]) {
     setSettings((old) => ({ ...old, site: { ...old.site, [key]: value } }));
-  }
-
-  function updatePricing<K extends keyof PlatformSettings["pricing"]>(key: K, value: PlatformSettings["pricing"][K]) {
-    setSettings((old) => ({ ...old, pricing: { ...old.pricing, [key]: value } }));
   }
 
   function updateLegal<K extends keyof PlatformSettings["legal"]>(key: K, value: PlatformSettings["legal"][K]) {
@@ -106,7 +91,7 @@ export default function AdminControlCenter() {
     setSettings((old) => ({
       ...old,
       customFeatures: [...old.customFeatures, {
-        id, title: "New feature", description: "Describe what this feature does.", href: "/help", enabled: true, price: 0,
+        id, title: "New feature", description: "Describe what this feature does.", href: "/help", enabled: true,
       }],
     }));
   }
@@ -146,7 +131,6 @@ export default function AdminControlCenter() {
   }
 
   const enabledCount = Object.values(settings.features).filter(Boolean).length;
-  const currency = settings.pricing.currency || "NGN";
 
   return (
     <div className="mt-7 space-y-5">
@@ -154,7 +138,7 @@ export default function AdminControlCenter() {
         <div>
           <p className="text-xs font-black uppercase tracking-[.18em] text-[#087bff]">Platform management</p>
           <h2 className="mt-1 text-xl font-black text-[#10213a]">Control centre</h2>
-          <p className={muted}>Manage saved settings, public content, prices and feature availability.</p>
+          <p className={muted}>Manage saved settings, public content and feature availability.</p>
         </div>
         <button type="button" onClick={() => void save()} disabled={saving || loading} className={primary}>
           {saving ? "Saving changes…" : "Save all changes"}
@@ -191,7 +175,7 @@ export default function AdminControlCenter() {
                   <div className={card}><p className={muted}>Evidence submissions</p><p className="mt-2 text-3xl font-black text-[#087bff]">{stats.evidenceSubmissions}</p></div>
                   <div className={card}><p className={muted}>Sensitivity records</p><p className="mt-2 text-3xl font-black text-[#087bff]">{stats.sensitivityConfigurations}</p></div>
                   <div className={card}><p className={muted}>Player accounts</p><p className="mt-2 text-xl font-black text-[#10213a]">Not enabled</p></div>
-                  <div className={card}><p className={muted}>Orders / revenue</p><p className="mt-2 text-xl font-black text-[#10213a]">Not connected</p></div>
+                  <div className={card}></div>
                 </div>
                 <div className={card}>
                   <h3 className="font-black text-[#10213a]">Recent administrator activity</h3>
@@ -207,7 +191,7 @@ export default function AdminControlCenter() {
                     <div className="rounded-xl bg-[#f5f9fe] p-4"><p className="text-xs font-bold text-[#718198]">Features switched on</p><p className="mt-1 text-2xl font-black text-[#087bff]">{enabledCount}</p></div>
                     <div className="rounded-xl bg-[#f5f9fe] p-4"><p className="text-xs font-bold text-[#718198]">Maintenance mode</p><p className="mt-1 text-lg font-black text-[#10213a]">{settings.features.maintenanceMode ? "ON" : "OFF"}</p></div>
                   </div>
-                  <p className={`mt-4 ${muted}`}>Player accounts, payment processing, orders and revenue tracking are not part of the current public backend. These figures are not invented or estimated.</p>
+                  <p className={`mt-4 ${muted}`}>Customer access is managed through the owner-only licence dashboard. Sensitivity generation is free for authorised customers.</p>
                 </div>
                 <div className={card}>
                   <h3 className="font-black text-[#10213a]">Quick links</h3>
@@ -215,7 +199,6 @@ export default function AdminControlCenter() {
                     <a className={secondary} href="/admin">Dashboard</a>
                     <a className={secondary} href="/admin#moderation">Moderation</a>
                     <a className={secondary} href="/admin/change-password">Change admin password</a>
-                    <a className={secondary} href="/pricing">Public pricing page</a>
                   </div>
                 </div>
               </>
@@ -232,25 +215,12 @@ export default function AdminControlCenter() {
               </div>
             )}
 
-            {section === "pricing" && (
+            {section === "access" && (
               <div className={`${card} space-y-4`}>
-                <div><h3 className="font-black text-[#10213a]">Pricing controls</h3><p className={muted}>Set the generation price and the bank account players should use for manual transfers. Receipts are reviewed in the Generation Payments section.</p></div>
-                <div><label className={label}>Currency code</label><input className={input} maxLength={8} value={settings.pricing.currency} onChange={(e) => updatePricing("currency", e.target.value.toUpperCase())} placeholder="NGN" /></div>
-                <div><label className={label}>Payment bank</label><input className={input} maxLength={60} value={settings.pricing.paymentBank} onChange={(e) => updatePricing("paymentBank", e.target.value)} placeholder="OPay" /></div>
-                <div><label className={label}>Account name</label><input className={input} maxLength={100} value={settings.pricing.paymentAccountName} onChange={(e) => updatePricing("paymentAccountName", e.target.value)} placeholder="Favour" /></div>
-                <div><label className={label}>Account number</label><input className={input} maxLength={20} value={settings.pricing.paymentAccountNumber} onChange={(e) => updatePricing("paymentAccountNumber", e.target.value)} placeholder="9014279449" /></div>
-                {([
-                  ["sensitivityPrice", "Sensitivity configuration price"],
-                  ["premiumPrice", "Premium access price"],
-                  ["accessCodePrice", "Access-code price"],
-                ] as const).map(([key, title]) => (
-                  <div key={key}><label className={label}>{title}</label><input className={input} type="number" min="0" max="1000000000" step="1" value={settings.pricing[key]} onChange={(e) => updatePricing(key, Math.max(0, Number(e.target.value) || 0))} /><p className="mt-1 text-xs text-[#8191a5]">Preview: {money(settings.pricing[key], currency)}</p></div>
-                ))}
-                <label className="flex items-start gap-3 rounded-xl bg-[#f5f9fe] p-4">
-                  <input type="checkbox" checked={settings.pricing.paymentsEnabled} onChange={(e) => updatePricing("paymentsEnabled", e.target.checked)} className="mt-1 h-4 w-4 accent-[#087bff]" />
-                  <span><strong className="block text-sm text-[#243b59]">Mark payments as enabled</strong><span className="text-xs leading-5 text-[#718198]">Enable manual bank-transfer payments only after the database migration has been applied and the full payment flow has been tested.</span></span>
-                </label>
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-800">Players must transfer the exact amount and submit proof. Admin approval releases one sensitivity generation. Each new generation requires a new payment.</div>
+                <div>
+                  <h3 className="font-black text-[#10213a]">Free sensitivity generation</h3>
+                  <p className={muted}>Authorised customers can generate sensitivity configurations without charges. Only the owner can issue and manage customer access codes.</p>
+                </div>
               </div>
             )}
 
@@ -285,14 +255,14 @@ export default function AdminControlCenter() {
                           <div><label className={label}>Feature title</label><input className={input} value={feature.title} onChange={(e) => updateCustom(feature.id, { title: e.target.value })} maxLength={60} /></div>
                           <div><label className={label}>Page route</label><input className={input} value={feature.href} onChange={(e) => updateCustom(feature.id, { href: e.target.value })} maxLength={160} placeholder="/your-existing-page" /></div>
                           <div className="sm:col-span-2"><label className={label}>Description</label><textarea className={input} rows={2} value={feature.description} onChange={(e) => updateCustom(feature.id, { description: e.target.value })} maxLength={240} /></div>
-                          <div><label className={label}>Displayed price (optional)</label><input className={input} type="number" min="0" value={feature.price} onChange={(e) => updateCustom(feature.id, { price: Math.max(0, Number(e.target.value) || 0) })} /></div>
+
                           <label className="flex items-center gap-2 self-end pb-3 text-sm font-bold text-[#243b59]"><input type="checkbox" checked={feature.enabled} onChange={(e) => updateCustom(feature.id, { enabled: e.target.checked })} className="h-4 w-4 accent-[#087bff]" /> Show this entry</label>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
-                <p className="rounded-xl bg-[#f5f9fe] p-3 text-xs leading-5 text-[#718198]">Important: these controls can publish configurable entries and switch existing features on or off. Creating a genuinely new tool, workflow, payment integration or backend capability still requires code and a deployment.</p>
+                <p className="rounded-xl bg-[#f5f9fe] p-3 text-xs leading-5 text-[#718198]">Important: these controls can publish configurable entries and switch existing features on or off. Creating a genuinely new tool, workflow, backend capability still requires code and a deployment.</p>
               </div>
             )}
 
@@ -310,7 +280,7 @@ export default function AdminControlCenter() {
                 <div><h3 className="font-black text-[#10213a]">System configuration</h3><p className={muted}>Operational information for the current project build.</p></div>
                 <div className="rounded-xl bg-[#f5f9fe] p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#718198]">Database</p><p className="mt-1 font-black text-[#10213a]">Supabase</p><p className="mt-1 text-xs text-[#718198]">Platform settings and admin activity are stored in the Supabase project.</p></div>
                 <div className="rounded-xl bg-[#f5f9fe] p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#718198]">Authentication</p><p className="mt-1 font-black text-[#10213a]">Administrator-only sign-in</p><p className="mt-1 text-xs text-[#718198]">Public players do not need an account.</p></div>
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800"><strong>Not yet connected:</strong> payment gateway, order records, player account administration, traffic analytics, automatic backups and full maintenance-page blocking. This dashboard does not pretend those systems are active.</div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800"><strong>Not yet connected:</strong> player account administration, traffic analytics, automatic backups and full maintenance-page blocking. This dashboard does not pretend those systems are active.</div>
                 <a href="/admin/change-password" className={secondary + " inline-flex"}>Change administrator password</a>
               </div>
             )}

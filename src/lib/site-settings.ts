@@ -4,7 +4,6 @@ export type CustomFeature = {
   description: string;
   href: string;
   enabled: boolean;
-  price: number;
 };
 
 export type PlatformSettings = {
@@ -14,16 +13,6 @@ export type PlatformSettings = {
     heroTitle: string;
     heroDescription: string;
     footerText: string;
-  };
-  pricing: {
-    currency: string;
-    sensitivityPrice: number;
-    premiumPrice: number;
-    accessCodePrice: number;
-    paymentsEnabled: boolean;
-    paymentBank: string;
-    paymentAccountName: string;
-    paymentAccountNumber: string;
   };
   features: {
     generator: boolean;
@@ -52,16 +41,6 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
     heroDescription: "Discover personalised Free Fire sensitivity recommendations built around your phone and the way you play.",
     footerText: "Built for Free Fire players. Made to help you find your settings.",
   },
-  pricing: {
-    currency: "NGN",
-    sensitivityPrice: 3100,
-    premiumPrice: 0,
-    accessCodePrice: 0,
-    paymentsEnabled: false,
-    paymentBank: "OPay",
-    paymentAccountName: "Favour",
-    paymentAccountNumber: "9014279449",
-  },
   features: {
     generator: true,
     devices: true,
@@ -76,7 +55,7 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   },
   legal: {
     terms: "Terms & Conditions\n\nWelcome to UXIT SENSI. Use the platform responsibly. Sensitivity recommendations are suggestions and are not guarantees of game performance. You are responsible for testing settings and following the rules of the games and services you use.\n\nDo not misuse the platform, submit false information, or attempt to disrupt its operation. Features may change as the platform develops.\n\nContact the platform administrator for questions about these terms.",
-    privacy: "Privacy Policy\n\nUXIT SENSI currently provides public device search and sensitivity tools. The public experience does not require a player account. Information submitted through evidence forms may be stored for review and moderation.\n\nThe administrator dashboard is restricted to an approved administrator. Do not submit passwords, payment card details, or other sensitive information through general feedback fields.\n\nThis policy may be updated as platform features change. Contact the platform administrator with privacy questions.",
+    privacy: "Privacy Policy\n\nUXIT SENSI currently provides public device search and sensitivity tools. The public experience does not require a player account. Information submitted through evidence forms may be stored for review and moderation.\n\nThe administrator dashboard is restricted to an approved administrator. Do not submit passwords or other sensitive information through general feedback fields.\n\nThis policy may be updated as platform features change. Contact the platform administrator with privacy questions.",
   },
   customFeatures: [],
 };
@@ -88,12 +67,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function safeText(value: unknown, fallback: string, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : fallback;
-}
-
-function safeNumber(value: unknown, fallback: number): number {
-  return typeof value === "number" && Number.isFinite(value)
-    ? Math.max(0, Math.min(value, 1_000_000_000))
-    : fallback;
 }
 
 function safeBoolean(value: unknown, fallback: boolean): boolean {
@@ -121,7 +94,6 @@ export function mergePlatformSettings(
           description,
           href: href.startsWith("/") && !href.startsWith("//") ? href : "/",
           enabled: safeBoolean(item.enabled, true),
-          price: safeNumber(item.price, 0),
         }];
       });
       continue;
@@ -140,19 +112,6 @@ export function mergePlatformSettings(
       };
     }
 
-    if (row.key === "pricing") {
-      const currency = safeText(value.currency, result.pricing.currency, 8).toUpperCase();
-      result.pricing = {
-        currency: /^[A-Z]{3,8}$/.test(currency) ? currency : result.pricing.currency,
-        sensitivityPrice: safeNumber(value.sensitivityPrice, result.pricing.sensitivityPrice),
-        premiumPrice: safeNumber(value.premiumPrice, result.pricing.premiumPrice),
-        accessCodePrice: safeNumber(value.accessCodePrice, result.pricing.accessCodePrice),
-        paymentsEnabled: safeBoolean(value.paymentsEnabled, result.pricing.paymentsEnabled),
-        paymentBank: safeText(value.paymentBank, result.pricing.paymentBank, 60),
-        paymentAccountName: safeText(value.paymentAccountName, result.pricing.paymentAccountName, 100),
-        paymentAccountNumber: safeText(value.paymentAccountNumber, result.pricing.paymentAccountNumber, 20),
-      };
-    }
 
     if (row.key === "features") {
       for (const key of Object.keys(result.features) as Array<keyof PlatformSettings["features"]>) {

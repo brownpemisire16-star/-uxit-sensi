@@ -3,19 +3,16 @@ import { NextResponse } from "next/server";
 import { getAdminService } from "@/lib/supabase/admin-service";
 import { mergePlatformSettings, type PlatformSettings } from "@/lib/site-settings";
 
-const KEYS = ["site", "pricing", "features", "legal", "customFeatures"] as const;
+const KEYS = ["site", "features", "legal", "customFeatures"] as const;
 
 function cleanSettings(input: unknown): PlatformSettings | null {
   if (!input || typeof input !== "object") return null;
   const raw = input as Record<string, unknown>;
   const text = (value: unknown, max: number, fallback = "") =>
     typeof value === "string" ? value.trim().slice(0, max) : fallback;
-  const money = (value: unknown) =>
-    typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(value, 1_000_000_000)) : 0;
   const bool = (value: unknown, fallback = false) => typeof value === "boolean" ? value : fallback;
 
   const site = raw.site && typeof raw.site === "object" ? raw.site as Record<string, unknown> : {};
-  const pricing = raw.pricing && typeof raw.pricing === "object" ? raw.pricing as Record<string, unknown> : {};
   const features = raw.features && typeof raw.features === "object" ? raw.features as Record<string, unknown> : {};
   const legal = raw.legal && typeof raw.legal === "object" ? raw.legal as Record<string, unknown> : {};
   const allowedFlags = ["generator", "devices", "research", "evidence", "tools", "community", "savedProfiles", "profile", "premium", "maintenanceMode"] as const;
@@ -29,7 +26,6 @@ function cleanSettings(input: unknown): PlatformSettings | null {
       description: text(feature.description, 240),
       href: href.startsWith("/") && !href.startsWith("//") ? href : "/",
       enabled: bool(feature.enabled, true),
-      price: money(feature.price),
     };
   }).filter((item) => item.title && item.description) : [];
 
@@ -43,16 +39,6 @@ function cleanSettings(input: unknown): PlatformSettings | null {
       heroTitle: text(site.heroTitle, 160),
       heroDescription: text(site.heroDescription, 500),
       footerText: text(site.footerText, 240),
-    },
-    pricing: {
-      currency: text(pricing.currency, 8, "NGN").toUpperCase() || "NGN",
-      sensitivityPrice: money(pricing.sensitivityPrice),
-      premiumPrice: money(pricing.premiumPrice),
-      accessCodePrice: money(pricing.accessCodePrice),
-      paymentsEnabled: bool(pricing.paymentsEnabled),
-      paymentBank: text(pricing.paymentBank, 60, "OPay") || "OPay",
-      paymentAccountName: text(pricing.paymentAccountName, 100, "Favour") || "Favour",
-      paymentAccountNumber: text(pricing.paymentAccountNumber, 20, "9014279449"),
     },
     features: cleanFeatures,
     legal: {
@@ -95,8 +81,6 @@ export async function GET() {
       evidenceSubmissions: evidence.count ?? 0,
       sensitivityConfigurations: sensitivities.count ?? 0,
       playerAccounts: null,
-      orders: null,
-      revenue: null,
     },
   });
 }
