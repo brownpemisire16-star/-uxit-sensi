@@ -1,4 +1,5 @@
 import { rejectCrossOriginMutation } from "@/lib/security";
+import { hasCustomerAccess } from "@/lib/customer-access";
 import { generateApprovedResult, type GenerationInput } from "@/lib/generation-engine";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
@@ -14,7 +15,15 @@ export async function POST(request: Request) {
   const originError = rejectCrossOriginMutation(request);
   if (originError) return originError;
 
-  try {
+
+  if (!(await hasCustomerAccess())) {
+    return NextResponse.json(
+      { error: "Enter your UXIT SENSI access code to generate sensitivity." },
+      { status: 401 }
+    );
+  }
+
+try {
     const body = await request.json();
 
     if (!body || typeof body !== "object" || Array.isArray(body)) {
