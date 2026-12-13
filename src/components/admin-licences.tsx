@@ -25,6 +25,7 @@ export default function AdminLicences() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [welcomeMessage, setWelcomeMessage] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerContact, setCustomerContact] = useState("");
@@ -55,6 +56,7 @@ export default function AdminLicences() {
     setBusy("create");
     setError("");
     setMessage("");
+    setWelcomeMessage("");
 
     try {
       const response = await fetch("/api/admin/licences", {
@@ -71,6 +73,42 @@ export default function AdminLicences() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not create licence.");
+
+      const created = result.licence;
+      if (!created?.licence_key || !created?.customer_name) {
+        throw new Error("Licence created, but welcome message data is missing. Refresh the customer list.");
+      }
+
+      const expiryMessage = created.expires_at
+        ? `Your access is valid until ${new Intl.DateTimeFormat("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          }).format(new Date(created.expires_at))}.`
+        : "Your access has no fixed expiry date.";
+
+      setWelcomeMessage(`Welcome to UXIT SENSI!
+
+Your account has been registered successfully.
+
+🌐 Website: https://uxit-sensi.netlify.app
+
+🔐 Your private access key: ${created.licence_key}
+
+How to access:
+
+1. Open the website.
+2. Navigate to Generator.
+3. Enter your private access key.
+4. Activate your access.
+5. Start generating your Free Fire sensitivity settings.
+
+${expiryMessage}
+
+Please keep your access key private. Do not share it with anyone.
+
+Thank you for choosing UXIT SENSI!`);
 
       setCustomerName("");
       setCustomerEmail("");
@@ -119,6 +157,16 @@ export default function AdminLicences() {
     }
   }
 
+  async function copyWelcomeMessage() {
+    try {
+      await navigator.clipboard.writeText(welcomeMessage);
+      setMessage("Customer welcome message copied. Paste it into WhatsApp.");
+      setError("");
+    } catch {
+      setError("Could not copy the message. Please select and copy it manually.");
+    }
+  }
+
   const active = licences.filter((item) => item.status === "active").length;
   const suspended = licences.filter((item) => item.status === "suspended").length;
   const revoked = licences.filter((item) => item.status === "revoked").length;
@@ -149,6 +197,31 @@ export default function AdminLicences() {
 
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
+
+      {welcomeMessage && (
+        <div className={`${panel} space-y-3`}>
+          <div>
+            <h3 className="text-lg font-black">Customer welcome message</h3>
+            <p className="mt-1 text-xs text-[#718198]">
+              The customer's real access key and expiry have been inserted.
+            </p>
+          </div>
+          <textarea
+            className={field}
+            value={welcomeMessage}
+            readOnly
+            rows={15}
+            aria-label="Complete customer welcome message"
+          />
+          <button
+            type="button"
+            onClick={() => void copyWelcomeMessage()}
+            className="rounded-xl bg-[#087bff] px-5 py-3 text-sm font-black text-white hover:bg-[#0668d8]"
+          >
+            Copy customer welcome message
+          </button>
+        </div>
+      )}
 
       <form onSubmit={createLicence} className={`${panel} space-y-4`}>
         <div>
