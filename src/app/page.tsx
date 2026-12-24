@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { DEFAULT_PLATFORM_SETTINGS, type PlatformSettings } from "@/lib/site-settings";
+import HomepageCosmos from "@/components/homepage-cosmos";
+import "./homepage-3d.css";
 
 type PhoneResult = {
   slug: string;
@@ -74,7 +76,7 @@ export default function Home() {
   }, [search]);
 
   return (
-    <main>
+    <main className="uxit-home3d">
       <header className="navbar">
         <a href="/" className="brand">
           <span className="brand-icon">U</span>
@@ -122,6 +124,7 @@ export default function Home() {
         </div>
 
         <div className="hero-visual">
+          <HomepageCosmos />
           <div className="visual-glow" />
           <div className="device-card">
             <div className="device-top">
