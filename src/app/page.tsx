@@ -125,36 +125,6 @@ export default function Home() {
 
         <div className="hero-visual">
           <HomepageCosmos />
-          <div className="visual-glow" />
-          <div className="device-card">
-            <div className="device-top">
-              <span className="mini-logo">U</span>
-              <span className="verified-label">UXIT INTELLIGENCE</span>
-              <span className="status-dot" />
-            </div>
-            <div className="visual-title">Your gaming.<br /><b>Your settings.</b></div>
-            <div className="visual-subtitle">PERSONALISED SENSITIVITY PROFILE</div>
-            <div className="visual-bars">
-              {[
-                ["General", 92],
-                ["Red Dot", 85],
-                ["2X Scope", 78],
-                ["4X Scope", 68],
-                ["Sniper", 42],
-              ].map(([name, value]) => (
-                <div className="visual-bar" key={name}>
-                  <div className="bar-heading"><span>{name}</span><b>{value}%</b></div>
-                  <div className="bar-track"><div style={{ width: `${value}%` }} /></div>
-                </div>
-              ))}
-            </div>
-            <div className="visual-footer">
-              <span>UXIT SENSI ENGINE</span>
-              <span>01 / PROFILE</span>
-            </div>
-          </div>
-          <div className="floating-tag">⚡ SMART GENERATION</div>
-          <div className="floating-tag floating-bottom">✦ DEVICE INTELLIGENCE</div>
         </div>
       </section>
 
