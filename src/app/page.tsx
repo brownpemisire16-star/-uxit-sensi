@@ -5,10 +5,7 @@ import { DEFAULT_PLATFORM_SETTINGS, type PlatformSettings } from "@/lib/site-set
 import HomepageCosmos from "@/components/homepage-cosmos";
 import "./homepage-3d.css";
 
-type PhoneResult = {
-  slug: string;
-  name: string;
-};
+type PhoneResult = { slug: string; name: string };
 
 export default function Home() {
   const [search, setSearch] = useState("");
@@ -24,7 +21,7 @@ export default function Home() {
       .then((result) => {
         if (active && result.settings) {
           setPlatformSettings(result.settings);
-          if (result.settings.site?.siteTitle) document.title = `${result.settings.site.siteTitle} | Free Fire Sensitivity Generator`;
+          if (result.settings.site?.siteTitle) document.title = \`\${result.settings.site.siteTitle} | Free Fire Sensitivity Generator\`;
         }
       })
       .catch(() => undefined);
@@ -33,30 +30,19 @@ export default function Home() {
 
   useEffect(() => {
     const query = search.trim();
-
     if (query.length < 2) {
       setDevices([]);
       setLoading(false);
       setError("");
       return;
     }
-
     const controller = new AbortController();
-
     const timer = setTimeout(async () => {
       setLoading(true);
       setError("");
-
       try {
-        const response = await fetch(
-          "/api/devices?q=" + encodeURIComponent(query),
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error("Device search is temporarily unavailable.");
-        }
-
+        const response = await fetch("/api/devices?q=" + encodeURIComponent(query), { signal: controller.signal });
+        if (!response.ok) throw new Error("Device search is temporarily unavailable.");
         const data = await response.json();
         setDevices(data.results || []);
       } catch (err) {
@@ -68,196 +54,120 @@ export default function Home() {
         if (!controller.signal.aborted) setLoading(false);
       }
     }, 350);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [search]);
 
   return (
-    <main className="uxit-home3d">
-      <header className="navbar">
-        <a href="/" className="brand">
-          <span className="brand-icon">U</span>
-          <span>UXIT <b>SENSI</b></span>
+    <main className="uxit-cinematic">
+      <div className="cinema-world" aria-hidden="true"><HomepageCosmos /></div>
+      <div className="world-vignette" aria-hidden="true" />
+      <header className="cinema-nav">
+        <a href="/" className="cinema-brand" aria-label="UXIT SENSI home">
+          <span className="brand-mark">U<span>.</span></span>
+          <span>UXIT <b>SENSI</b><small>PLAYER INTELLIGENCE SYSTEM</small></span>
         </a>
-
-        <nav className="nav-links" aria-label="Main navigation">
-          <a href="/">Home</a>
-          {platformSettings.features.generator && <a href="/generator">Generator</a>}
-          {platformSettings.features.devices && <a href="/devices">Devices</a>}
-          {platformSettings.features.research && <a href="/research">Research</a>}
-          {platformSettings.features.tools && <a href="/tools">Gaming Tools</a>}
-          {platformSettings.features.community && <a href="/community">Community</a>}
-          {platformSettings.customFeatures.filter((feature) => feature.enabled).map((feature) => <a key={feature.id} href={feature.href}>{feature.title}</a>)}
-          {platformSettings.features.savedProfiles && <a href="/saved">Saved Profiles</a>}
-          {platformSettings.features.profile && <a href="/profile">My Profile</a>}
-          <a href="/help">Help</a>
+        <nav aria-label="Main navigation">
+          <a className="active" href="/">HOME</a>
+          {platformSettings.features.generator && <a href="/generator">GENERATOR</a>}
+          {platformSettings.features.devices && <a href="/devices">DEVICES</a>}
+          {platformSettings.features.research && <a href="/research">RESEARCH</a>}
+          {platformSettings.features.tools && <a href="/tools">TOOLS</a>}
+          {platformSettings.features.community && <a href="/community">COMMUNITY</a>}
+          {platformSettings.features.savedProfiles && <a href="/saved">SAVED</a>}
+          {platformSettings.features.profile && <a href="/profile">PROFILE</a>}
+          <a href="/help">HELP</a>
         </nav>
-
-        <a href={platformSettings.features.generator ? "#generator" : "/devices"} className="nav-button">{platformSettings.features.generator ? "Get Started" : "Browse Devices"} <span>↗</span></a>
+        <a className="nav-enter" href={platformSettings.features.generator ? "/generator" : "/devices"}>ENTER SYSTEM <span>↗</span></a>
       </header>
 
-      <section className="hero">
-        <div className="hero-content">
-          <div className="announcement">
-            <span className="live-dot" /> {platformSettings.site.announcement}
+      <section className="cinema-hero">
+        <div className="hero-copy">
+          <div className="system-kicker"><i /> {platformSettings.site.announcement || "PLAYER INTELLIGENCE ONLINE"}</div>
+          <p className="hero-index">FIELD SYSTEM / 001 — FREE FIRE</p>
+          <h1>PRECISION<br /><em>IS POWER.</em></h1>
+          <p className="hero-lead">{platformSettings.site.heroDescription || "Discover sensitivity recommendations shaped around your device, your controls and the way you play."}</p>
+          <div className="hero-commands">
+            {platformSettings.features.generator && <a className="command-primary" href="/generator">INITIALIZE GENERATOR <span>↗</span></a>}
+            <a className="command-secondary" href="#device-lab">EXPLORE THE SYSTEM <span>↓</span></a>
           </div>
-
-          <h1><span>{platformSettings.site.heroTitle}</span></h1>
-
-          <p className="hero-description">
-            {platformSettings.site.heroDescription}
-          </p>
-
-          <div className="hero-actions">
-            {platformSettings.features.generator && <a href="#generator" className="primary-button">Generate My Sensi <span>→</span></a>}
-            <a href="#how" className="secondary-button">Explore Platform</a>
-          </div>
-
-          <div className="hero-trust">
-            <span>✓ Android & iPhone</span>
-            <span>✓ No player account required</span>
-            <span>✓ Evidence-based recommendations</span>
+          <div className="hero-proof">
+            <span><b>01</b> ANDROID + iOS</span>
+            <span><b>02</b> NO PLAYER LOGIN</span>
+            <span><b>03</b> PLAYER-LED RESEARCH</span>
           </div>
         </div>
-
-        <div className="hero-visual">
-          <HomepageCosmos />
+        <div className="hero-readout" aria-label="System status">
+          <div className="readout-top"><span>UXIT CORE</span><span className="readout-live">● LIVE</span></div>
+          <div className="core-symbol"><div className="core-ring ring-one" /><div className="core-ring ring-two" /><div className="core-diamond" /><span>U</span></div>
+          <div className="readout-caption">PLAYER CONTROL / INTERFACE</div>
+          <div className="readout-line"><span>DEVICE MATRIX</span><b>READY</b></div>
+          <div className="readout-line"><span>SENSITIVITY ENGINE</span><b>ONLINE</b></div>
+          <div className="readout-line"><span>PROFILE ACCESS</span><b>OPEN</b></div>
+          <div className="readout-foot"><span>UXIT.SYS // 2026</span><span>NG-01</span></div>
         </div>
+        <div className="hero-coordinate">06° / PLAYER PERFORMANCE DIVISION</div>
+        <a className="scroll-cue" href="#device-lab"><span /> SCROLL TO EXPLORE</a>
       </section>
 
-      <section className="stats">
-        <div><strong>01</strong><span>Find your device</span></div>
-        <div><strong>02</strong><span>Choose your playstyle</span></div>
-        <div><strong>03</strong><span>Get your recommendations</span></div>
-        <div><strong>04</strong><span>Test and improve</span></div>
+      <section className="cinema-strip" aria-label="Platform workflow">
+        <div><small>01 / IDENTIFY</small><b>YOUR DEVICE</b><span>Find your exact phone model</span></div>
+        <div><small>02 / CONFIGURE</small><b>YOUR PLAYSTYLE</b><span>Choose how you control</span></div>
+        <div><small>03 / GENERATE</small><b>YOUR PROFILE</b><span>Explore sensitivity values</span></div>
+        <div><small>04 / REFINE</small><b>YOUR GAME</b><span>Test, adjust and improve</span></div>
       </section>
 
-      {platformSettings.features.generator && <section className="generator-section" id="generator">
-        <div className="section-heading">
-          <span className="eyebrow">START HERE</span>
-          <h2>Find your <span>device.</span></h2>
-          <p>Search your phone model to explore available sensitivity recommendations.</p>
+      {platformSettings.features.generator && <section className="device-lab" id="device-lab">
+        <div className="section-orbit" aria-hidden="true"><span /><span /><span /></div>
+        <div className="lab-heading">
+          <p className="section-code">SECTOR 02 / DEVICE RECOGNITION</p>
+          <h2>FIND YOUR<br /><em>HARDWARE.</em></h2>
+          <p>Enter your phone model. The system will search the device database and help you continue to your sensitivity setup.</p>
         </div>
-
-        <div className="search-box">
-          <span className="search-icon">⌕</span>
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search any phone model..."
-            aria-label="Search phone model"
-          />
-          <button onClick={() => document.getElementById("devices")?.scrollIntoView({ behavior: "smooth" })}>
-            Search
-          </button>
+        <div className="device-console">
+          <div className="console-head"><span>DEVICE DATABASE / SEARCH TERMINAL</span><span>SECURE CONNECTION <i /></span></div>
+          <label className="device-search">
+            <span>⌕</span>
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ENTER PHONE MODEL..." aria-label="Search phone model" />
+            <span className="search-hint">SEARCH ↵</span>
+          </label>
+          <div className="search-status">
+            {search.trim().length < 2 ? "AWAITING INPUT — TYPE AT LEAST TWO CHARACTERS" : loading ? "SCANNING DEVICE DATABASE..." : error ? error.toUpperCase() : devices.length ? \`\${devices.length} DEVICE MATCHES FOUND\` : "NO MATCH — TRY ANOTHER MODEL"}
+          </div>
+          {devices.length > 0 && <div className="device-results">{devices.map((device) => (
+            <a href={"/generator?device=" + encodeURIComponent(device.slug)} className="device-result" key={device.slug}>
+              <span className="device-result-icon">▯</span><span><small>DEVICE IDENTIFIED</small><b>{device.name}</b></span><strong>OPEN PROFILE ↗</strong>
+            </a>
+          ))}</div>}
         </div>
-
-        <div className="search-note">
-          SEARCH THE INTERNATIONAL SMARTPHONE DATABASE
-        </div>
-
-        <div className="device-grid" id="devices">
-          {search.trim().length < 2 ? (
-            <div className="empty-state">
-              <strong>Find your phone</strong>
-              <p>Start typing at least two characters. No phones appear until you search.</p>
-            </div>
-          ) : loading ? (
-            <div className="empty-state">
-              <strong>Searching devices...</strong>
-              <p>Looking through the smartphone database.</p>
-            </div>
-          ) : error ? (
-            <div className="empty-state">
-              <strong>Search unavailable</strong>
-              <p>{error}</p>
-            </div>
-          ) : devices.length > 0 ? (
-            devices.map((device) => (
-              <a
-                href={"/generator?device=" + encodeURIComponent(device.slug)}
-                className="device-item"
-                key={device.slug}
-              >
-                <div className="phone-icon">▯</div>
-                <div className="device-info">
-                  <span>SMARTPHONE DATABASE</span>
-                  <strong>{device.name}</strong>
-                  <small>{device.slug}</small>
-                </div>
-                <span className="device-arrow">↗</span>
-              </a>
-            ))
-          ) : (
-            <div className="empty-state">
-              <strong>No matching device found</strong>
-              <p>Try another spelling or a shorter model name.</p>
-            </div>
-          )}
-        </div>
-
       </section>}
 
-      <section className="features-section" id="how">
-        <div className="section-heading">
-          <span className="eyebrow">BUILT FOR PLAYERS</span>
-          <h2>More than just <span>sensitivity.</span></h2>
-          <p>Everything you need to explore and improve your Free Fire settings.</p>
+      <section className="system-capabilities">
+        <div className="capability-heading">
+          <p className="section-code">SECTOR 03 / SYSTEM CAPABILITIES</p>
+          <h2>BUILT AROUND<br /><em>THE PLAYER.</em></h2>
         </div>
-
-        <div className="feature-grid">
-          {platformSettings.features.devices && <article className="feature-card">
-            <div className="feature-icon">⌕</div>
-            <h3>Device Intelligence</h3>
-            <p>Find recommendations based on your phone model and its specifications.</p>
-          </article>}
-          {platformSettings.features.generator && <article className="feature-card">
-            <div className="feature-icon">⚡</div>
-            <h3>Smart Generator</h3>
-            <p>Explore personalised sensitivity starting points for your gameplay style.</p>
-          </article>}
-          {platformSettings.features.research && <article className="feature-card">
-            <div className="feature-icon">◈</div>
-            <h3>Community Research</h3>
-            <p>Explore player-submitted settings, sources and available testing evidence.</p>
-          </article>}
-          {platformSettings.features.tools && <article className="feature-card">
-            <div className="feature-icon">◎</div>
-            <h3>Gaming Tools</h3>
-            <p>Discover HUD guidance, DPI information and profile comparisons.</p>
-          </article>}
-          {platformSettings.customFeatures.filter((feature) => feature.enabled).map((feature) => (
-            <a className="feature-card" href={feature.href} key={feature.id}>
-              <div className="feature-icon">✦</div>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
-
-            </a>
-          ))}
+        <div className="capability-list">
+          {platformSettings.features.generator && <a href="/generator"><span>01</span><div><b>SMART SENSITIVITY ENGINE</b><small>Explore starting values shaped around your device and playstyle.</small></div><i>↗</i></a>}
+          {platformSettings.features.devices && <a href="/devices"><span>02</span><div><b>DEVICE INTELLIGENCE</b><small>Browse the device database and discover available specifications.</small></div><i>↗</i></a>}
+          {platformSettings.features.research && <a href="/research"><span>03</span><div><b>COMMUNITY RESEARCH</b><small>Review player submissions, sources and available evidence.</small></div><i>↗</i></a>}
+          {platformSettings.features.tools && <a href="/tools"><span>04</span><div><b>GAMING TOOLKIT</b><small>Explore practical tools for HUD and gameplay configuration.</small></div><i>↗</i></a>}
+          {platformSettings.features.community && <a href="/community"><span>05</span><div><b>PLAYER NETWORK</b><small>Connect with the wider UXIT SENSI community.</small></div><i>↗</i></a>}
+          {platformSettings.customFeatures.filter((feature) => feature.enabled).map((feature) => <a href={feature.href} key={feature.id}><span>✦</span><div><b>{feature.title.toUpperCase()}</b><small>{feature.description}</small></div><i>↗</i></a>)}
         </div>
       </section>
 
-      <section className="bottom-cta">
-        <span className="eyebrow">YOUR NEXT LEVEL STARTS HERE</span>
-        <h2>Ready to find your <span>settings?</span></h2>
-        <p>Your device. Your playstyle. Your recommendations.</p>
-        <a href={platformSettings.features.generator ? "#generator" : "/devices"} className="primary-button">Explore UXIT SENSI →</a>
+      <section className="final-transmission">
+        <p className="section-code">END TRANSMISSION / BEGIN PERFORMANCE</p>
+        <h2>YOUR DEVICE.<br /><em>YOUR ADVANTAGE.</em></h2>
+        <p>Start with your hardware. Build a profile that feels right for the way you play.</p>
+        <a className="command-primary" href={platformSettings.features.generator ? "/generator" : "/devices"}>ENTER UXIT SENSI <span>↗</span></a>
       </section>
 
-      <footer className="footer">
-        <a href="/" className="brand">
-          <span className="brand-icon">U</span>
-          <span>UXIT <b>SENSI</b></span>
-        </a>
+      <footer className="cinema-footer">
+        <a href="/" className="cinema-brand"><span className="brand-mark">U<span>.</span></span><span>UXIT <b>SENSI</b><small>PLAYER INTELLIGENCE SYSTEM</small></span></a>
         <p>{platformSettings.site.footerText}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <a href="/terms">Terms</a>
-          <a href="/privacy">Privacy</a>
-          <span className="copyright">© 2026 UXIT SENSI. All rights reserved.</span>
-        </div>
+        <div><a href="/terms">TERMS</a><a href="/privacy">PRIVACY</a><a href="/help">SUPPORT</a></div>
+        <small>© 2026 UXIT SENSI. ALL RIGHTS RESERVED.</small>
       </footer>
     </main>
   );
