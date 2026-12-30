@@ -1,204 +1,150 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Sparkles, Stars } from "@react-three/drei";
-import { useRef } from "react";
+import { Float, RoundedBox, Text } from "@react-three/drei";
+import { Suspense, useRef } from "react";
 import * as THREE from "three";
 
-function Portal() {
-  const portal = useRef<THREE.Group>(null);
-  const innerRing = useRef<THREE.Mesh>(null);
-  const core = useRef<THREE.Mesh>(null);
+function ScreenInterface() {
+  const cyan = "#20d9e8";
+  const rows = [
+    { label: "GENERAL", value: "184", width: 0.88 },
+    { label: "RED DOT", value: "178", width: 0.78 },
+    { label: "2X SCOPE", value: "169", width: 0.69 },
+    { label: "4X SCOPE", value: "155", width: 0.57 },
+    { label: "SNIPER", value: "92", width: 0.36 },
+  ];
 
-  useFrame((_, delta) => {
-    if (portal.current) portal.current.rotation.z += delta * 0.055;
-    if (innerRing.current) innerRing.current.rotation.z -= delta * 0.12;
-    if (core.current) {
-      core.current.rotation.y += delta * 0.16;
-      core.current.rotation.x += delta * 0.07;
-    }
+  return (
+    <group position={[0, 0, 0.061]}>
+      <mesh position={[0, 1.23, 0]}>
+        <planeGeometry args={[1.18, 0.35]} />
+        <meshBasicMaterial color="#08141b" />
+      </mesh>
+      <Text position={[-0.49, 1.28, 0.002]} fontSize={0.105} color={cyan} anchorX="left">
+        UXIT SENSI
+      </Text>
+      <Text position={[-0.49, 1.12, 0.002]} fontSize={0.055} color="#78aab5" anchorX="left">
+        PLAYER CONTROL CENTER
+      </Text>
+      <Text position={[-0.49, 0.78, 0.002]} fontSize={0.085} color="#eaffff" anchorX="left">
+        YOUR SENSITIVITY
+      </Text>
+      <Text position={[-0.49, 0.62, 0.002]} fontSize={0.052} color="#6e9ba6" anchorX="left">
+        PERSONAL PROFILE  /  FREE FIRE
+      </Text>
+      {rows.map((row, index) => {
+        const y = 0.28 - index * 0.39;
+        return (
+          <group key={row.label}>
+            <Text position={[-0.49, y, 0.003]} fontSize={0.062} color="#b7d4da" anchorX="left">
+              {row.label}
+            </Text>
+            <Text position={[0.49, y, 0.003]} fontSize={0.065} color={cyan} anchorX="right">
+              {row.value}
+            </Text>
+            <mesh position={[0, y - 0.12, 0]}>
+              <planeGeometry args={[0.98, 0.035]} />
+              <meshBasicMaterial color="#1a3038" />
+            </mesh>
+            <mesh position={[-0.49 + (0.98 * row.width) / 2, y - 0.12, 0.003]}>
+              <planeGeometry args={[0.98 * row.width, 0.035]} />
+              <meshBasicMaterial color={cyan} />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+function PhoneModel() {
+  const phone = useRef<THREE.Group>(null);
+  const target = useRef(new THREE.Vector2(0, 0));
+
+  useFrame((state, delta) => {
+    if (!phone.current) return;
+    target.current.set(
+      (state.pointer.x * 0.16),
+      (state.pointer.y * 0.11)
+    );
+    phone.current.rotation.y = THREE.MathUtils.damp(phone.current.rotation.y, -0.22 + target.current.x, 4, delta);
+    phone.current.rotation.x = THREE.MathUtils.damp(phone.current.rotation.x, 0.06 - target.current.y, 4, delta);
   });
 
   return (
-    <group position={[0, 0, -1]}>
-      <mesh ref={core}>
-        <sphereGeometry args={[1.13, 48, 48]} />
-        <meshStandardMaterial
-          color="#061820"
-          emissive="#087c91"
-          emissiveIntensity={1.8}
-          metalness={0.85}
-          roughness={0.22}
-        />
-      </mesh>
-
-      <mesh position={[0, 0, 0.1]}>
-        <sphereGeometry args={[0.83, 40, 40]} />
-        <meshBasicMaterial
-          color="#20d9e8"
-          transparent
-          opacity={0.12}
-        />
-      </mesh>
-
-      <group ref={portal}>
-        <mesh>
-          <torusGeometry args={[1.72, 0.045, 12, 120]} />
-          <meshStandardMaterial
-            color="#20d9e8"
-            emissive="#20d9e8"
-            emissiveIntensity={2.5}
-            metalness={0.7}
-            roughness={0.2}
-          />
+    <Float speed={1.05} rotationIntensity={0.035} floatIntensity={0.12}>
+      <group ref={phone} rotation={[0.06, -0.22, -0.035]} scale={0.94}>
+        {/* Precision-machined titanium frame */}
+        <RoundedBox args={[1.48, 3.12, 0.19]} radius={0.19} smoothness={8}>
+          <meshStandardMaterial color="#8b9ba2" metalness={0.96} roughness={0.2} />
+        </RoundedBox>
+        {/* Rear glass and front black bezel */}
+        <RoundedBox args={[1.435, 3.075, 0.055]} radius={0.17} smoothness={8} position={[0, 0, 0.105]}>
+          <meshPhysicalMaterial color="#05090d" metalness={0.28} roughness={0.12} clearcoat={1} clearcoatRoughness={0.08} />
+        </RoundedBox>
+        <RoundedBox args={[1.31, 2.91, 0.012]} radius={0.13} smoothness={8} position={[0, 0, 0.137]}>
+          <meshBasicMaterial color="#07141a" />
+        </RoundedBox>
+        {/* Screen content */}
+        <group position={[0, 0, 0.145]} scale={0.82}>
+          <ScreenInterface />
+        </group>
+        {/* Camera island and lens */}
+        <RoundedBox args={[0.42, 0.105, 0.035]} radius={0.05} smoothness={6} position={[0, 1.405, 0.15]}>
+          <meshPhysicalMaterial color="#020609" metalness={0.35} roughness={0.18} />
+        </RoundedBox>
+        <mesh position={[0.12, 1.405, 0.171]}>
+          <circleGeometry args={[0.027, 24]} />
+          <meshBasicMaterial color="#172b36" />
         </mesh>
-
-        <mesh rotation={[0, 0, Math.PI / 4]}>
-          <torusGeometry args={[2.05, 0.018, 8, 120]} />
-          <meshBasicMaterial
-            color="#75f7ff"
-            transparent
-            opacity={0.7}
-          />
-        </mesh>
-
-        <mesh rotation={[0, 0, -Math.PI / 5]}>
-          <torusGeometry args={[2.32, 0.025, 8, 120]} />
-          <meshBasicMaterial
-            color="#087c91"
-            transparent
-            opacity={0.85}
-          />
-        </mesh>
+        {/* Side controls */}
+        <RoundedBox args={[0.045, 0.43, 0.075]} radius={0.018} smoothness={4} position={[0.755, 0.65, 0]}>
+          <meshStandardMaterial color="#aab8bd" metalness={0.95} roughness={0.24} />
+        </RoundedBox>
+        <RoundedBox args={[0.045, 0.29, 0.075]} radius={0.018} smoothness={4} position={[-0.755, 0.75, 0]}>
+          <meshStandardMaterial color="#aab8bd" metalness={0.95} roughness={0.24} />
+        </RoundedBox>
+        <RoundedBox args={[0.045, 0.29, 0.075]} radius={0.018} smoothness={4} position={[-0.755, 0.36, 0]}>
+          <meshStandardMaterial color="#aab8bd" metalness={0.95} roughness={0.24} />
+        </RoundedBox>
       </group>
-
-      <mesh ref={innerRing} rotation={[0, 0, Math.PI / 3]}>
-        <torusGeometry args={[1.38, 0.025, 8, 100]} />
-        <meshBasicMaterial color="#a4fbff" />
-      </mesh>
-
-      <pointLight color="#20d9e8" intensity={35} distance={9} />
-    </group>
-  );
-}
-
-function OrbitingObjects() {
-  const orbit = useRef<THREE.Group>(null);
-
-  useFrame((_, delta) => {
-    if (orbit.current) orbit.current.rotation.y += delta * 0.12;
-  });
-
-  return (
-    <group ref={orbit} position={[0, 0, -1]}>
-      <mesh position={[2.85, 0.35, -0.7]}>
-        <icosahedronGeometry args={[0.16, 1]} />
-        <meshStandardMaterial
-          color="#20d9e8"
-          emissive="#20d9e8"
-          emissiveIntensity={2}
-          metalness={0.8}
-        />
-      </mesh>
-
-      <mesh position={[-2.75, -0.6, -0.4]}>
-        <octahedronGeometry args={[0.2, 0]} />
-        <meshStandardMaterial
-          color="#8af8ff"
-          emissive="#087c91"
-          emissiveIntensity={1.8}
-          metalness={0.9}
-        />
-      </mesh>
-
-      <mesh position={[0.3, 2.45, -1]}>
-        <dodecahedronGeometry args={[0.13, 0]} />
-        <meshBasicMaterial color="#b7fbff" />
-      </mesh>
-    </group>
-  );
-}
-
-function DistantPlanet() {
-  const planet = useRef<THREE.Mesh>(null);
-
-  useFrame((_, delta) => {
-    if (planet.current) planet.current.rotation.y += delta * 0.08;
-  });
-
-  return (
-    <Float speed={0.5} rotationIntensity={0.12} floatIntensity={0.2}>
-      <mesh ref={planet} position={[3.5, -1.65, -3.5]}>
-        <sphereGeometry args={[0.67, 32, 32]} />
-        <meshStandardMaterial
-          color="#102c3b"
-          emissive="#073b50"
-          emissiveIntensity={0.7}
-          metalness={0.65}
-          roughness={0.72}
-        />
-      </mesh>
-      <mesh position={[3.5, -1.65, -3.5]} rotation={[0.55, 0.2, -0.35]}>
-        <torusGeometry args={[0.9, 0.018, 8, 90]} />
-        <meshBasicMaterial
-          color="#20d9e8"
-          transparent
-          opacity={0.55}
-        />
-      </mesh>
     </Float>
   );
 }
 
-function CosmicWorld() {
+function Stage() {
   return (
     <>
-      <color attach="background" args={["#050b12"]} />
-      <fog attach="fog" args={["#050b12", 10, 24]} />
-
-      <ambientLight intensity={0.65} />
-      <pointLight position={[4, 4, 5]} color="#20d9e8" intensity={22} />
-      <pointLight position={[-5, -2, 2]} color="#087c91" intensity={12} />
-
-      <Stars
-        radius={75}
-        depth={45}
-        count={1300}
-        factor={3}
-        saturation={0.25}
-        fade
-        speed={0.25}
-      />
-
-      <Sparkles
-        count={85}
-        scale={10}
-        size={2}
-        speed={0.25}
-        opacity={0.65}
-        color="#65efff"
-      />
-
-      <Portal />
-      <OrbitingObjects />
-      <DistantPlanet />
+      <color attach="background" args={["#080d12"]} />
+      <ambientLight intensity={1.15} />
+      <directionalLight position={[4, 5, 6]} intensity={3.2} color="#e8fbff" />
+      <pointLight position={[-4, 1, 2]} intensity={38} distance={9} color="#20d9e8" />
+      <pointLight position={[3, -3, -2]} intensity={22} distance={8} color="#087c91" />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.9, 0]}>
+        <circleGeometry args={[2.35, 64]} />
+        <meshStandardMaterial color="#0c2028" metalness={0.82} roughness={0.34} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.875, 0]}>
+        <ringGeometry args={[1.9, 1.94, 96]} />
+        <meshBasicMaterial color="#20d9e8" />
+      </mesh>
+      <PhoneModel />
     </>
   );
 }
 
 export default function HomepageCosmos() {
   return (
-    <div className="uxit-cosmos-scene" aria-hidden="true">
+    <div className="uxit-cosmos-scene" aria-label="Interactive 3D smartphone showing UXIT SENSI">
       <Canvas
-        camera={{ position: [0, 0, 9], fov: 43 }}
-        dpr={[1, 1.35]}
-        gl={{
-          alpha: true,
-          antialias: true,
-          powerPreference: "low-power",
-        }}
+        camera={{ position: [0, 0, 6.4], fov: 37 }}
+        dpr={[1, 1.25]}
+        gl={{ alpha: false, antialias: true, powerPreference: "low-power" }}
       >
-        <CosmicWorld />
+        <Suspense fallback={null}>
+          <Stage />
+        </Suspense>
       </Canvas>
     </div>
   );
