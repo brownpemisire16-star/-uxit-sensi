@@ -21,7 +21,7 @@ export default function Home() {
       .then((result) => {
         if (active && result.settings) {
           setPlatformSettings(result.settings);
-          if (result.settings.site?.siteTitle) document.title = \`\${result.settings.site.siteTitle} | Free Fire Sensitivity Generator\`;
+          if (result.settings.site?.siteTitle) document.title = `${result.settings.site.siteTitle} | Free Fire Sensitivity Generator`;
         }
       })
       .catch(() => undefined);
@@ -131,7 +131,7 @@ export default function Home() {
             <span className="search-hint">SEARCH ↵</span>
           </label>
           <div className="search-status">
-            {search.trim().length < 2 ? "AWAITING INPUT — TYPE AT LEAST TWO CHARACTERS" : loading ? "SCANNING DEVICE DATABASE..." : error ? error.toUpperCase() : devices.length ? \`\${devices.length} DEVICE MATCHES FOUND\` : "NO MATCH — TRY ANOTHER MODEL"}
+            {search.trim().length < 2 ? "AWAITING INPUT — TYPE AT LEAST TWO CHARACTERS" : loading ? "SCANNING DEVICE DATABASE..." : error ? error.toUpperCase() : devices.length ? `${devices.length} DEVICE MATCHES FOUND` : "NO MATCH — TRY ANOTHER MODEL"}
           </div>
           {devices.length > 0 && <div className="device-results">{devices.map((device) => (
             <a href={"/generator?device=" + encodeURIComponent(device.slug)} className="device-result" key={device.slug}>
