@@ -21,8 +21,8 @@ function ScreenInterface() {
         <planeGeometry args={[1.18, 0.35]} />
         <meshBasicMaterial color="#08141b" />
       </mesh>
-      <Text position={[-0.49, 1.28, 0.002]} fontSize={0.105} color="#eaffff" anchorX="left">
-        UXIT <Text color={cyan}>SENSI</Text>
+      <Text position={[-0.49, 1.28, 0.002]} fontSize={0.105} color={cyan} anchorX="left">
+        UXIT SENSI
       </Text>
       <Text position={[-0.49, 1.12, 0.002]} fontSize={0.055} color="#78aab5" anchorX="left">
         PLAYER CONTROL CENTER
@@ -54,13 +54,6 @@ function ScreenInterface() {
           </group>
         );
       })}
-      <mesh position={[0, -1.83, 0]}>
-        <planeGeometry args={[1.18, 0.28]} />
-        <meshBasicMaterial color="#0d252d" />
-      </mesh>
-      <Text position={[0, -1.83, 0.003]} fontSize={0.06} color={cyan}>
-        GENERATE  YOUR  PROFILE
-      </Text>
     </group>
   );
 }
