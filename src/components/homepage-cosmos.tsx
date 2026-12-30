@@ -94,7 +94,7 @@ function PhoneModel() {
           <meshBasicMaterial color="#07141a" />
         </RoundedBox>
         {/* Screen content */}
-        <group position={[0, 0, 0.145]}>
+        <group position={[0, 0, 0.145]} scale={0.82}>
           <ScreenInterface />
         </group>
         {/* Camera island and lens */}
